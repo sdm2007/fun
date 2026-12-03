@@ -56,6 +56,65 @@
         <h1 class="headline">Will you go to the pond with me?</h1>
         <p class="subcopy">Just a quiet walk by the water, nothing complicated.</p>
 
+        <!-- Sad cat (appears when No is tapped; heart breaks at 50) -->
+        <div id="sad-cat" class="sad-cat" hidden aria-hidden="true">
+          <svg viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Ears -->
+            <path d="M30 42L24 18L46 30" fill="#efe9df" stroke="#5e554a" stroke-width="1.6" stroke-linejoin="round" />
+            <path d="M90 42L96 18L74 30" fill="#efe9df" stroke="#5e554a" stroke-width="1.6" stroke-linejoin="round" />
+            <!-- Head -->
+            <ellipse cx="60" cy="54" rx="34" ry="28" fill="#fdfbf7" stroke="#5e554a" stroke-width="1.6" />
+            <!-- Sad eyebrows -->
+            <path d="M39 42L49 45" stroke="#5e554a" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M81 42L71 45" stroke="#5e554a" stroke-width="1.5" stroke-linecap="round" />
+            <!-- Eyes -->
+            <circle cx="45" cy="50" r="3.2" fill="#1f1b16" />
+            <circle cx="75" cy="50" r="3.2" fill="#1f1b16" />
+            <circle cx="44" cy="48.8" r="1" fill="#fdfbf7" />
+            <circle cx="74" cy="48.8" r="1" fill="#fdfbf7" />
+            <!-- Animated tears -->
+            <path class="cat-tear cat-tear-left" d="M44 55C44 55 41.5 59.5 41.5 61.5C41.5 62.9 42.6 64 44 64C45.4 64 46.5 62.9 46.5 61.5C46.5 59.5 44 55 44 55Z" fill="#6b9ac4" />
+            <path class="cat-tear cat-tear-right" d="M76 55C76 55 73.5 59.5 73.5 61.5C73.5 62.9 74.6 64 76 64C77.4 64 78.5 62.9 78.5 61.5C78.5 59.5 76 55 76 55Z" fill="#6b9ac4" />
+            <!-- Nose & sad mouth -->
+            <path d="M57.5 57H62.5L60 60Z" fill="#5e554a" />
+            <path d="M53 66C55.5 62.5 64.5 62.5 67 66" stroke="#5e554a" stroke-width="1.5" stroke-linecap="round" />
+            <!-- Whiskers -->
+            <path d="M22 53L34 55M21 60L34 59" stroke="#7b7266" stroke-width="1.2" stroke-linecap="round" />
+            <path d="M98 53L86 55M99 60L86 59" stroke="#7b7266" stroke-width="1.2" stroke-linecap="round" />
+            <!-- Heart (intact until 50th No, then breaks) -->
+            <g class="cat-heart-whole">
+              <path
+                d="M60 101C60 101 47 92.5 47 84.5C47 80.5 50.2 77.5 54 77.5C56.6 77.5 58.8 78.9 60 81C61.2 78.9 63.4 77.5 66 77.5C69.8 77.5 73 80.5 73 84.5C73 92.5 60 101 60 101Z"
+                fill="#dc2626"
+                fill-opacity="0.18"
+                stroke="#dc2626"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            </g>
+            <g class="cat-heart-broken">
+              <path
+                class="heart-half-left"
+                d="M59 101C59 101 46 92.5 46 84.5C46 80.5 49.2 77.5 53 77.5C55.6 77.5 57.8 78.9 59 81L56.5 87L60 92L57.5 97L59 101Z"
+                fill="#dc2626"
+                fill-opacity="0.22"
+                stroke="#dc2626"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+              <path
+                class="heart-half-right"
+                d="M61 101L59.5 97L62 92L58.5 87L61 81C62.2 78.9 64.4 77.5 67 77.5C70.8 77.5 74 80.5 74 84.5C74 92.5 61 101 61 101Z"
+                fill="#dc2626"
+                fill-opacity="0.22"
+                stroke="#dc2626"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            </g>
+          </svg>
+        </div>
+
         <div class="actions">
           <div class="yes-stack">
             <button id="yes-btn" type="button" class="btn btn--primary btn--yes">
@@ -70,17 +129,17 @@
         </div>
       </div>
 
-      <!-- View 2: Book Your Date -->
+      <!-- View 2: Pick a day -->
       <div id="book-view" class="view" hidden>
         <div class="view-header">
-          <span class="step-tag">Date booking</span>
-          <h1 class="headline headline--compact">Book your date</h1>
-          <p class="subcopy">Pick a day that works for you and I will get the note.</p>
+          <span class="step-tag">Pond walk</span>
+          <h1 class="headline headline--compact">Pick a day to go</h1>
+          <p class="subcopy">Choose a day that works for you and I will get the note.</p>
         </div>
 
         <form id="booking-form" class="booking-form" novalidate>
           <!-- Custom Calendar -->
-          <div class="calendar" role="group" aria-label="Choose a date">
+          <div class="calendar" role="group" aria-label="Choose a day">
             <div class="calendar-bar">
               <button id="prev-month" type="button" class="icon-btn" aria-label="Previous month">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -108,13 +167,13 @@
             <div id="calendar-days" class="calendar-days"></div>
           </div>
 
-          <!-- Selected date summary -->
+          <!-- Selected day summary -->
           <div class="selected-readout">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect width="18" height="18" x="3" y="4" rx="2" />
               <path d="M16 2v4M8 2v4M3 10h18" />
             </svg>
-            <span id="selected-date-text">No date selected yet</span>
+            <span id="selected-date-text">No day selected yet</span>
           </div>
 
           <!-- Optional time of day -->
@@ -143,7 +202,7 @@
 
           <div class="form-actions">
             <button id="submit-btn" type="submit" class="btn btn--primary btn--full">
-              Confirm and send date
+              Confirm and send
             </button>
           </div>
         </form>
@@ -157,21 +216,32 @@
           </svg>
         </div>
 
-        <h1 class="headline headline--compact">Date booked</h1>
+        <h1 class="headline headline--compact">All set</h1>
         <p id="done-summary" class="subcopy"></p>
 
         <div id="done-meta" class="done-meta"></div>
 
         <div id="setup-notice" class="setup-notice" hidden>
-          <p class="setup-notice-title">Email delivery is in local preview mode</p>
+          <p class="setup-notice-title">Email delivery needs one more step</p>
           <p class="setup-notice-body">
-            Set <code>ownerEmail</code> in <code>script.js</code> to receive bookings directly in your inbox, or open your mail app below to send this one now.
+            Use the backup form or your mail app below to send this right away.
           </p>
-          <a id="mailto-fallback" href="#" class="btn btn--secondary btn--sm">Open in mail app</a>
+          <div class="setup-notice-actions">
+            <form id="backup-form" action="https://formsubmit.co/dishasaini2609@gmail.com" method="POST" target="_blank">
+              <input type="hidden" name="_subject" id="backup-subject" />
+              <input type="hidden" name="_captcha" value="false" />
+              <input type="hidden" name="day" id="backup-day" />
+              <input type="hidden" name="time_of_day" id="backup-time" />
+              <input type="hidden" name="note" id="backup-note" />
+              <input type="hidden" name="no_taps" id="backup-nocount" />
+              <button type="submit" class="btn btn--primary btn--sm">Send via backup form</button>
+            </form>
+            <a id="mailto-fallback" href="#" class="btn btn--secondary btn--sm">Open in mail app</a>
+          </div>
         </div>
 
         <button id="reset-btn" type="button" class="btn btn--ghost">
-          Pick another date
+          Pick another day
         </button>
       </div>
     </section>

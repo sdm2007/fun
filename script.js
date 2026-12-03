@@ -5,8 +5,10 @@
 // ============================================================================
 const CONFIG = {
   ownerEmail: "dishasaini2609@gmail.com",
-  subject: "New pond date booking",
+  subject: "New pond walk plan",
 };
+
+const MAX_NO_CLICKS = 50;
 
 const NO_PROMPTS = [
   "Are you sure?",
@@ -26,8 +28,8 @@ const NO_PROMPTS = [
   "Even the reeds are swaying for you.",
   "No is not the answer you meant.",
   "Take another look at that green button.",
-  "I brought extra bread for the pond.",
-  "Well, maybe oats instead of bread.",
+  "I brought extra snacks for the walk.",
+  "Well, maybe oats for the ducks too.",
   "You are testing how big yes can get.",
   "The bench by the water is still free.",
   "Golden hour is going to be nice.",
@@ -36,16 +38,34 @@ const NO_PROMPTS = [
   "Just one click on yes and we are set.",
   "The water ripples are getting impatient.",
   "This red ink is starting to worry.",
-  "Last gentle nudge to say yes.",
-  "Okay, I admire the commitment.",
+  "Even the cat is getting sad now.",
+  "Look at the cat, how can you say no?",
+  "Halfway through all my reasons to go.",
   "Still holding out? Yes is right there.",
+  "We will only stay as long as you want.",
+  "Fresh air by the pond fixes everything.",
+  "The cat is literally crying.",
+  "Please reconsider before no runs out.",
+  "You are really making me work for this.",
+  "Ten-ish tries left before I give up.",
+  "The green button is practically a billboard now.",
+  "Are you just clicking no for fun?",
+  "Okay, that one actually hurt a little.",
+  "My optimism is hanging by a thread.",
+  "Only a few no taps left.",
+  "Seriously, just tap yes.",
+  "The cat's little heart is trembling.",
+  "Five more and I am out of words.",
+  "Four more. Still time to switch to yes.",
+  "Three more. Think of the pond.",
+  "Two more. Please?",
+  "Last no left. Are you really doing this?",
+  "You are breaking my heart, but it's okay.",
 ];
 
 function getNoPrompt(count) {
-  if (count <= NO_PROMPTS.length) {
-    return NO_PROMPTS[count - 1];
-  }
-  return `Attempt #${count} and still no? The pond is still waiting.`;
+  const index = Math.min(count, MAX_NO_CLICKS) - 1;
+  return NO_PROMPTS[index];
 }
 
 // DOM elements
@@ -56,6 +76,7 @@ const doneView = document.getElementById("done-view");
 const yesBtn = document.getElementById("yes-btn");
 const noBtn = document.getElementById("no-btn");
 const redInkPrompt = document.getElementById("red-ink-prompt");
+const sadCat = document.getElementById("sad-cat");
 
 const monthLabel = document.getElementById("month-label");
 const calendarDays = document.getElementById("calendar-days");
@@ -73,6 +94,11 @@ const doneSummary = document.getElementById("done-summary");
 const doneMeta = document.getElementById("done-meta");
 const setupNotice = document.getElementById("setup-notice");
 const mailtoFallback = document.getElementById("mailto-fallback");
+const backupSubject = document.getElementById("backup-subject");
+const backupDay = document.getElementById("backup-day");
+const backupTime = document.getElementById("backup-time");
+const backupNote = document.getElementById("backup-note");
+const backupNocount = document.getElementById("backup-nocount");
 const resetBtn = document.getElementById("reset-btn");
 
 // State
@@ -175,21 +201,35 @@ window.addEventListener("resize", () => {
 });
 
 noBtn.addEventListener("click", () => {
+  if (noCount >= MAX_NO_CLICKS) return;
   noCount += 1;
 
-  // Unique escalating red ink message below Yes (never repeats)
+  // Reveal and animate the sad cat on every No tap
+  sadCat.hidden = false;
+  sadCat.classList.remove("sad-cat--shake");
+  void sadCat.offsetWidth;
+  sadCat.classList.add("sad-cat--shake");
+
+  // Unique escalating red ink message below Yes
   redInkPrompt.textContent = getNoPrompt(noCount);
   redInkPrompt.classList.remove("red-ink--animate");
   void redInkPrompt.offsetWidth;
   redInkPrompt.classList.add("red-ink--animate");
 
   // Keep increasing the Yes button size smoothly on every No click
-  const fontSize = 15 + noCount * 6;
-  const padY = 10 + noCount * 4;
-  const padX = 22 + noCount * 10;
+  const fontSize = 15 + noCount * 4;
+  const padY = 10 + noCount * 2.5;
+  const padX = 22 + noCount * 6;
 
   yesBtn.style.fontSize = `${fontSize}px`;
   yesBtn.style.padding = `${padY}px ${padX}px`;
+
+  if (noCount >= MAX_NO_CLICKS) {
+    // 50th No: break the cat's heart and end the No sequence
+    sadCat.classList.add("sad-cat--broken");
+    noBtn.hidden = true;
+    return;
+  }
 
   // Move the No button smoothly inside the viewport
   moveNoButton();
@@ -314,10 +354,10 @@ function isEmailConfigured() {
 function buildMailtoHref(payload) {
   const recipient = isEmailConfigured() ? CONFIG.ownerEmail : "";
   const bodyLines = [
-    `Chosen date: ${payload.dateReadable} (${payload.dateISO})`,
+    `Chosen day: ${payload.dateReadable} (${payload.dateISO})`,
     `Time of day: ${payload.time}`,
     `Note: ${payload.note || "None"}`,
-    `No clicks before saying yes: ${payload.noCount}`,
+    `No taps before saying yes: ${payload.noCount}`,
   ];
   const params = new URLSearchParams({
     subject: CONFIG.subject,
@@ -333,11 +373,11 @@ function showConfirmation(payload, emailSentLive) {
   doneView.classList.add("view--active");
 
   doneSummary.textContent = emailSentLive
-    ? "Your pond date has been sent to my inbox."
-    : "Your pond date is ready below.";
+    ? "Your chosen day has been sent to my inbox."
+    : "Your chosen day is ready below.";
 
   const rows = [
-    ["Date", payload.dateReadable],
+    ["Day", payload.dateReadable],
     ["Time", payload.time],
     ["Note", payload.note || "None"],
   ];
@@ -363,6 +403,11 @@ function showConfirmation(payload, emailSentLive) {
   if (!emailSentLive) {
     setupNotice.hidden = false;
     mailtoFallback.href = buildMailtoHref(payload);
+    backupSubject.value = `${CONFIG.subject}: ${payload.dateReadable}`;
+    backupDay.value = `${payload.dateReadable} (${payload.dateISO})`;
+    backupTime.value = payload.time;
+    backupNote.value = payload.note || "None";
+    backupNocount.value = String(payload.noCount);
   } else {
     setupNotice.hidden = true;
   }
@@ -372,14 +417,14 @@ bookingForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   if (!selectedDate) {
-    formError.textContent = "Please select a date on the calendar first.";
+    formError.textContent = "Please select a day on the calendar first.";
     formError.hidden = false;
     return;
   }
 
   formError.hidden = true;
   submitBtn.disabled = true;
-  submitBtn.textContent = "Sending date...";
+  submitBtn.textContent = "Sending...";
 
   const payload = {
     dateISO: formatDateISO(selectedDate),
@@ -391,13 +436,13 @@ bookingForm.addEventListener("submit", async (event) => {
 
   if (!isEmailConfigured() || window.location.protocol === "file:") {
     submitBtn.disabled = false;
-    submitBtn.textContent = "Confirm and send date";
+    submitBtn.textContent = "Confirm and send";
     showConfirmation(payload, false);
     if (window.location.protocol === "file:") {
       setupNotice.querySelector(".setup-notice-title").textContent =
         "Opened as a local file (file://)";
       setupNotice.querySelector(".setup-notice-body").textContent =
-        "Background email delivery requires running on a web server (http/https). Use your mail app below to send this booking now, or host the folder on Netlify/Vercel/GitHub Pages.";
+        "Background email delivery requires running on a web server (http/https). Use the backup form or your mail app below.";
     }
     return;
   }
@@ -409,11 +454,11 @@ bookingForm.addEventListener("submit", async (event) => {
     const formData = new FormData();
     formData.append("_subject", `${CONFIG.subject}: ${payload.dateReadable}`);
     formData.append("_captcha", "false");
-    formData.append("date", payload.dateReadable);
-    formData.append("date_iso", payload.dateISO);
+    formData.append("day", payload.dateReadable);
+    formData.append("day_iso", payload.dateISO);
     formData.append("time_of_day", payload.time);
     formData.append("note", payload.note || "None");
-    formData.append("no_clicks_before_yes", String(payload.noCount));
+    formData.append("no_taps_before_yes", String(payload.noCount));
 
     const response = await fetch(
       `https://formsubmit.co/ajax/${encodeURIComponent(CONFIG.ownerEmail)}`,
@@ -435,29 +480,29 @@ bookingForm.addEventListener("submit", async (event) => {
 
     showConfirmation(payload, true);
   } catch (err) {
-    // Fallback to mailto with an accurate status message
+    // Fallback to backup form + mailto with an accurate status message
     showConfirmation(payload, false);
     const msg = err && err.message ? err.message : "";
     if (msg.toLowerCase().includes("activat")) {
       setupNotice.querySelector(".setup-notice-title").textContent =
         "One-time email activation required";
       setupNotice.querySelector(".setup-notice-body").textContent =
-        `FormSubmit sent an activation link to ${CONFIG.ownerEmail}. Check your inbox (and spam folder), click Activate, then future dates will send automatically.`;
+        `FormSubmit sent an activation link to ${CONFIG.ownerEmail}. Check your inbox (and spam folder), click Activate, or use the backup form below.`;
     } else if (err && err.name === "AbortError") {
       setupNotice.querySelector(".setup-notice-title").textContent =
         "Email service took too long to respond";
       setupNotice.querySelector(".setup-notice-body").textContent =
-        "Use your mail app below to send this booking immediately.";
+        "Use the backup form or your mail app below to send this right away.";
     } else {
       setupNotice.querySelector(".setup-notice-title").textContent =
-        "Could not reach email service";
+        "Could not reach background email service";
       setupNotice.querySelector(".setup-notice-body").textContent =
-        msg || "Use your mail app below to send this booking immediately.";
+        "Use the backup form or your mail app below to send this right away.";
     }
   } finally {
     clearTimeout(timeoutId);
     submitBtn.disabled = false;
-    submitBtn.textContent = "Confirm and send date";
+    submitBtn.textContent = "Confirm and send";
   }
 });
 

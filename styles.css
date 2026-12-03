@@ -218,6 +218,95 @@ body {
   animation: fadeRise 420ms var(--ease) 190ms both;
 }
 
+/* Sad cat */
+.sad-cat {
+  width: 112px;
+  margin-top: 16px;
+  animation: fadeRise 320ms var(--ease) both;
+}
+
+.sad-cat[hidden] {
+  display: none;
+}
+
+.sad-cat svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+@keyframes tearDrop {
+  0%,
+  100% {
+    transform: translateY(0px);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(3px);
+    opacity: 0.5;
+  }
+}
+
+.cat-tear-left {
+  animation: tearDrop 2s ease-in-out infinite;
+}
+
+.cat-tear-right {
+  animation: tearDrop 2s ease-in-out 0.4s infinite;
+}
+
+.cat-heart-broken {
+  opacity: 0;
+  transform: scale(0.92);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 280ms var(--ease), transform 360ms var(--ease);
+}
+
+.cat-heart-whole {
+  transition: opacity 220ms var(--ease), transform 220ms var(--ease);
+}
+
+.sad-cat--broken .cat-heart-whole {
+  opacity: 0;
+  transform: scale(0.85);
+}
+
+.sad-cat--broken .cat-heart-broken {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.heart-half-left,
+.heart-half-right {
+  transition: transform 520ms var(--ease);
+}
+
+.sad-cat--broken .heart-half-left {
+  transform: translate(-4px, 2px) rotate(-10deg);
+}
+
+.sad-cat--broken .heart-half-right {
+  transform: translate(4px, 2px) rotate(10deg);
+}
+
+.sad-cat--shake {
+  animation: catNudge 280ms var(--ease);
+}
+
+@keyframes catNudge {
+  0% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(3px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
 .headline {
   margin: 0;
   font-family: "Instrument Serif", Georgia, serif;
@@ -318,6 +407,10 @@ body {
   .pond-reeds-left,
   .pond-reeds-right,
   .pond-leaf,
+  .sad-cat,
+  .cat-tear-left,
+  .cat-tear-right,
+  .sad-cat--shake,
   .red-ink--animate,
   .done-badge svg path {
     animation: none;
@@ -699,6 +792,12 @@ body {
   padding: 1px 5px;
   border-radius: 4px;
   background-color: var(--card);
+}
+
+.setup-notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 @media (max-width: 520px) {
