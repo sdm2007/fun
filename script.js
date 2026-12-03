@@ -84,6 +84,7 @@ const catBrowLeft = document.getElementById("cat-brow-left");
 const catBrowRight = document.getElementById("cat-brow-right");
 const catEyeLeft = document.getElementById("cat-eye-left");
 const catEyeRight = document.getElementById("cat-eye-right");
+const catGaze = document.getElementById("cat-gaze");
 const catTears = document.getElementById("cat-tears");
 const catMouth = document.getElementById("cat-mouth");
 const catBlushLeft = document.getElementById("cat-blush-left");
@@ -269,6 +270,87 @@ function updateCatReaction(count) {
   }, 150);
 }
 
+// Natural pet idle blinking & cursor watching
+let isCatPouncing = false;
+let lastPounceTime = 0;
+let pounceReturnTimer = null;
+
+function scheduleNaturalBlink() {
+  const delay = 2600 + Math.random() * 2800;
+  setTimeout(() => {
+    if (!catStage.hidden && !askView.hidden) {
+      sadCat.classList.add("sad-cat--blink");
+      setTimeout(() => sadCat.classList.remove("sad-cat--blink"), 140);
+    }
+    scheduleNaturalBlink();
+  }, delay);
+}
+scheduleNaturalBlink();
+
+window.addEventListener("pointermove", (event) => {
+  if (!catGaze || catStage.hidden || askView.hidden) return;
+  const rect = sadCat.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height * 0.4;
+  const dx = Math.max(-2.2, Math.min(2.2, (event.clientX - cx) / 90));
+  const dy = Math.max(-1.8, Math.min(1.8, (event.clientY - cy) / 90));
+  catGaze.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
+});
+
+function returnCatHome() {
+  if (!isCatPouncing) return;
+  clearTimeout(pounceReturnTimer);
+  isCatPouncing = false;
+  sadCat.classList.remove("sad-cat--pouncing");
+  sadCat.style.transform = "translate3d(0px, 0px, 0)";
+}
+
+function pounceOnNoButton() {
+  if (
+    isCatPouncing ||
+    catStage.hidden ||
+    askView.hidden ||
+    noBtn.hidden ||
+    noCount >= MAX_NO_CLICKS
+  ) {
+    return;
+  }
+
+  const now = performance.now();
+  if (now - lastPounceTime < 2200) return;
+  lastPounceTime = now;
+
+  // Reset transform briefly to measure home position cleanly
+  sadCat.style.transform = "translate3d(0px, 0px, 0)";
+  const catRect = sadCat.getBoundingClientRect();
+  const noRect = noBtn.getBoundingClientRect();
+
+  const dx = noRect.left + noRect.width / 2 - (catRect.left + catRect.width / 2);
+  const dy = noRect.top + noRect.height / 2 - (catRect.top + catRect.height * 0.65);
+
+  isCatPouncing = true;
+  sadCat.classList.add("sad-cat--pouncing");
+  requestAnimationFrame(() => {
+    sadCat.style.transform = `translate3d(${Math.round(dx)}px, ${Math.round(dy)}px, 0) scale(0.92)`;
+  });
+
+  // Hop back after guarding the No button briefly
+  pounceReturnTimer = setTimeout(returnCatHome, 1150);
+}
+
+// If user hovers No after a couple taps, the cat leaps onto No to guard it
+noBtn.addEventListener("pointerenter", () => {
+  if (noCount >= 2 && noCount < MAX_NO_CLICKS && Math.random() < 0.72) {
+    pounceOnNoButton();
+  }
+});
+
+// Tapping the guarding cat makes her hop back with a sad nudge
+sadCat.addEventListener("click", () => {
+  if (!isCatPouncing) return;
+  returnCatHome();
+});
+
 noBtn.addEventListener("click", () => {
   if (noCount >= MAX_NO_CLICKS) return;
   noCount += 1;
@@ -301,6 +383,7 @@ noBtn.addEventListener("click", () => {
 
   if (noCount >= MAX_NO_CLICKS) {
     // 50th No: break the cat's heart and end the No sequence
+    returnCatHome();
     sadCat.classList.remove("sad-cat--show-heart");
     sadCat.classList.add("sad-cat--broken");
     noBtn.hidden = true;
@@ -308,10 +391,12 @@ noBtn.addEventListener("click", () => {
   }
 
   // Move the No button smoothly inside the viewport
+  returnCatHome();
   moveNoButton();
 });
 
 yesBtn.addEventListener("click", () => {
+  returnCatHome();
   noBtn.hidden = true;
   askView.hidden = true;
   askView.classList.remove("view--active");

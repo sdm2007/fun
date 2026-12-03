@@ -286,8 +286,21 @@ body {
 }
 
 .sad-cat {
+  position: relative;
+  z-index: 60;
   width: 132px;
   flex-shrink: 0;
+  transition: transform 420ms var(--ease);
+  will-change: transform;
+}
+
+.sad-cat--pouncing {
+  cursor: pointer;
+  filter: drop-shadow(0 10px 18px rgba(24, 34, 46, 0.2));
+}
+
+.cat-gaze {
+  transition: transform 140ms ease-out;
 }
 
 .sad-cat svg {
