@@ -537,6 +537,8 @@ resetBtn.addEventListener("click", () => {
   const ripples = [];
   const droplets = [];
   const stones = [];
+  const glints = [];
+  const bgLeaves = [];
 
   const pointer = {
     x: -9999,
@@ -547,6 +549,35 @@ resetBtn.addEventListener("click", () => {
     lastWakeTime: 0,
   };
 
+  function seedWaterDetails() {
+    glints.length = 0;
+    bgLeaves.length = 0;
+
+    const glintCount = Math.min(48, Math.max(20, Math.floor((width * height) / 26000)));
+    for (let i = 0; i < glintCount; i += 1) {
+      glints.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.2 + Math.random() * 0.35,
+        size: 1.2 + Math.random() * 2.2,
+      });
+    }
+
+    const leafCount = 6;
+    for (let i = 0; i < leafCount; i += 1) {
+      bgLeaves.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: 0.12 + Math.random() * 0.14,
+        vy: 0.03 + (Math.random() - 0.5) * 0.06,
+        size: 10 + Math.random() * 10,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.004,
+      });
+    }
+  }
+
   function resizeCanvas() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     width = document.documentElement.clientWidth;
@@ -554,6 +585,7 @@ resetBtn.addEventListener("click", () => {
     waterCanvas.width = Math.floor(width * dpr);
     waterCanvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    seedWaterDetails();
   }
 
   resizeCanvas();
@@ -671,48 +703,156 @@ resetBtn.addEventListener("click", () => {
   let time = 0;
 
   function drawFrame() {
-    time += 0.014;
+    time += 0.016;
 
-    // Pond gradient base (calm, eye-friendly sunlit lake-blue water)
-    const grad = ctx.createLinearGradient(0, 0, width, height);
-    grad.addColorStop(0, "#d4e3ef");
-    grad.addColorStop(0.55, "#c0d5e6");
-    grad.addColorStop(1, "#abc6dd");
+    // 1. Deep 3D pond base gradient (sunlit sky reflection -> deeper water)
+    const grad = ctx.createLinearGradient(0, 0, 0, height);
+    grad.addColorStop(0, "#cfe2f0");
+    grad.addColorStop(0.38, "#a8cbe2");
+    grad.addColorStop(0.75, "#82b0cf");
+    grad.addColorStop(1, "#6394b8");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
 
-    // Gentle sunlit water waves that bend near the cursor
-    ctx.lineWidth = 1.2;
-    const rowSpacing = 38;
-    for (let y = 20; y < height + rowSpacing; y += rowSpacing) {
+    // 2. Soft underwater sunlit glow
+    const sunGlow = ctx.createRadialGradient(
+      width * 0.3,
+      height * 0.18,
+      20,
+      width * 0.35,
+      height * 0.25,
+      Math.max(width, height) * 0.7
+    );
+    sunGlow.addColorStop(0, "rgba(255, 253, 245, 0.34)");
+    sunGlow.addColorStop(0.5, "rgba(210, 236, 250, 0.12)");
+    sunGlow.addColorStop(1, "rgba(70, 120, 160, 0)");
+    ctx.fillStyle = sunGlow;
+    ctx.fillRect(0, 0, width, height);
+
+    // 3. Flowing underwater caustic light bands
+    ctx.save();
+    for (let c = 0; c < 5; c += 1) {
+      const baseY = height * (0.14 + c * 0.19);
       ctx.beginPath();
-      for (let x = 0; x <= width; x += 24) {
+      for (let x = -40; x <= width + 40; x += 32) {
+        const y =
+          baseY +
+          Math.sin(x * 0.005 + time * 0.9 + c * 1.4) * 28 +
+          Math.cos(x * 0.009 - time * 0.65 + c) * 16;
+        if (x === -40) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = "rgba(235, 248, 255, 0.14)";
+      ctx.lineWidth = 26 + c * 6;
+      ctx.lineCap = "round";
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 4. 3D perspective surface swells (specular crest + trough shadow)
+    const waveRows = 16;
+    for (let r = 0; r < waveRows; r += 1) {
+      const depthRatio = (r + 0.5) / waveRows;
+      // Perspective foreshortening: tighter near top, wider near bottom
+      const yBase = Math.pow(depthRatio, 1.18) * height;
+      const amp = 4 + depthRatio * 7;
+
+      ctx.beginPath();
+      for (let x = 0; x <= width; x += 22) {
         let waveY =
-          y +
-          Math.sin(x * 0.012 + time + y * 0.02) * 4.5 +
-          Math.cos(x * 0.006 - time * 0.7) * 2.5;
+          yBase +
+          Math.sin(x * 0.011 - time * (1.1 + depthRatio * 0.4) + r * 0.9) * amp +
+          Math.cos(x * 0.0055 + time * 0.75 + r * 1.7) * (amp * 0.55);
 
         if (pointer.active) {
           const dx = x - pointer.x;
           const dy = waveY - pointer.y;
           const dist = Math.hypot(dx, dy);
-          if (dist < 140) {
-            const push = (1 - dist / 140) * 12;
-            waveY += Math.sin(dist * 0.08 - time * 4) * push;
+          if (dist < 165) {
+            const influence = 1 - dist / 165;
+            waveY += Math.sin(dist * 0.09 - time * 5.2) * influence * 14;
           }
         }
 
-        if (x === 0) {
-          ctx.moveTo(x, waveY);
-        } else {
-          ctx.lineTo(x, waveY);
-        }
+        if (x === 0) ctx.moveTo(x, waveY);
+        else ctx.lineTo(x, waveY);
       }
-      ctx.strokeStyle = "rgba(43, 95, 138, 0.08)";
+
+      // Soft trough shadow
+      ctx.strokeStyle = `rgba(33, 72, 105, ${0.06 + depthRatio * 0.06})`;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // Sunlit crest highlight
+      ctx.strokeStyle = `rgba(255, 255, 255, ${0.14 + (1 - depthRatio) * 0.12})`;
+      ctx.lineWidth = 1.1;
       ctx.stroke();
     }
 
-    // Soft cursor glow on water
+    // 5. Drifting 3D pond leaves with underwater shadows
+    for (let i = 0; i < bgLeaves.length; i += 1) {
+      const leaf = bgLeaves[i];
+      leaf.x += leaf.vx;
+      leaf.y += leaf.vy + Math.sin(time + i) * 0.08;
+      leaf.angle += leaf.spin;
+
+      if (pointer.active) {
+        const dx = leaf.x - pointer.x;
+        const dy = leaf.y - pointer.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 110 && dist > 1) {
+          const push = (1 - dist / 110) * 1.1;
+          leaf.x += (dx / dist) * push;
+          leaf.y += (dy / dist) * push;
+        }
+      }
+
+      if (leaf.x > width + 30) leaf.x = -30;
+      if (leaf.y > height + 30) leaf.y = -30;
+      if (leaf.y < -30) leaf.y = height + 30;
+
+      // Shadow below leaf in water
+      ctx.save();
+      ctx.translate(leaf.x + 5, leaf.y + 8);
+      ctx.rotate(leaf.angle);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, leaf.size, leaf.size * 0.56, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(25, 58, 86, 0.16)";
+      ctx.fill();
+      ctx.restore();
+
+      // Leaf body
+      ctx.save();
+      ctx.translate(leaf.x, leaf.y);
+      ctx.rotate(leaf.angle);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, leaf.size, leaf.size * 0.56, 0, 0.25, Math.PI * 2 - 0.15);
+      ctx.lineTo(0, 0);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(74, 130, 114, 0.55)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(245, 250, 248, 0.35)";
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 6. Sunlit water sparkles
+    for (let i = 0; i < glints.length; i += 1) {
+      const g = glints[i];
+      g.x += g.speed * 0.4;
+      if (g.x > width + 10) g.x = -10;
+      const shimmer = Math.max(0, Math.sin(time * 2.2 + g.phase));
+      if (shimmer > 0.35) {
+        const alpha = (shimmer - 0.35) * 0.65;
+        ctx.beginPath();
+        ctx.arc(g.x, g.y + Math.sin(time + g.phase) * 2, g.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 253, 246, ${alpha})`;
+        ctx.fill();
+      }
+    }
+
+    // 7. Soft cursor reflection on water
     if (pointer.active) {
       const aura = ctx.createRadialGradient(
         pointer.x,
@@ -720,17 +860,17 @@ resetBtn.addEventListener("click", () => {
         4,
         pointer.x,
         pointer.y,
-        96
+        110
       );
-      aura.addColorStop(0, "rgba(253, 251, 247, 0.24)");
-      aura.addColorStop(1, "rgba(253, 251, 247, 0)");
+      aura.addColorStop(0, "rgba(255, 253, 247, 0.28)");
+      aura.addColorStop(1, "rgba(255, 253, 247, 0)");
       ctx.fillStyle = aura;
       ctx.beginPath();
-      ctx.arc(pointer.x, pointer.y, 96, 0, Math.PI * 2);
+      ctx.arc(pointer.x, pointer.y, 110, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Update & draw ripples
+    // 8. Update & draw 3D perspective ripples
     for (let i = ripples.length - 1; i >= 0; i -= 1) {
       const r = ripples[i];
       if (r.delay > 0) {
@@ -747,23 +887,23 @@ resetBtn.addEventListener("click", () => {
       }
 
       ctx.beginPath();
-      ctx.ellipse(r.x, r.y, r.radius, r.radius * 0.62, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(253, 251, 247, ${currentAlpha * 1.15})`;
-      ctx.lineWidth = 1.6;
+      ctx.ellipse(r.x, r.y, r.radius, r.radius * 0.56, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(255, 253, 247, ${currentAlpha * 1.25})`;
+      ctx.lineWidth = 1.8;
       ctx.stroke();
 
       ctx.beginPath();
       ctx.ellipse(
         r.x,
-        r.y,
-        Math.max(1, r.radius - 2),
-        Math.max(1, (r.radius - 2) * 0.62),
+        r.y + 1.5,
+        Math.max(1, r.radius - 2.2),
+        Math.max(1, (r.radius - 2.2) * 0.56),
         0,
         0,
         Math.PI * 2
       );
-      ctx.strokeStyle = `rgba(43, 95, 138, ${currentAlpha * 0.45})`;
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = `rgba(34, 76, 110, ${currentAlpha * 0.42})`;
+      ctx.lineWidth = 1.1;
       ctx.stroke();
     }
 
