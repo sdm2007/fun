@@ -153,13 +153,13 @@
             </g>
 
             <!-- 3D Head group -->
-            <g class="cat-head">
+            <g id="cat-head-group" class="cat-head">
               <!-- Left & Right Ears -->
-              <g class="cat-ear-left">
+              <g id="cat-ear-left" class="cat-ear-left">
                 <path d="M52 52L43 22C42 18 46 16 50 19L72 36Z" fill="url(#furEar)" />
                 <path d="M53 47L47 26L65 38Z" fill="url(#innerEar)" />
               </g>
-              <g class="cat-ear-right">
+              <g id="cat-ear-right" class="cat-ear-right">
                 <path d="M128 52L137 22C138 18 134 16 130 19L108 36Z" fill="url(#furEar)" />
                 <path d="M127 47L133 26L115 38Z" fill="url(#innerEar)" />
               </g>
@@ -176,14 +176,18 @@
               <ellipse cx="81" cy="74" rx="12" ry="9" fill="url(#furMuzzle)" />
               <ellipse cx="99" cy="74" rx="12" ry="9" fill="url(#furMuzzle)" />
 
+              <!-- Blush / emotional tint (grows with taps) -->
+              <ellipse id="cat-blush-left" cx="62" cy="70" rx="6.5" ry="3.6" fill="#e5989b" opacity="0" />
+              <ellipse id="cat-blush-right" cx="118" cy="70" rx="6.5" ry="3.6" fill="#e5989b" opacity="0" />
+
               <!-- Sad eyebrows -->
-              <path d="M64 51L76 55" stroke="#8b6343" stroke-width="2" stroke-linecap="round" />
-              <path d="M116 51L104 55" stroke="#8b6343" stroke-width="2" stroke-linecap="round" />
+              <path id="cat-brow-left" d="M64 52L76 54" stroke="#8b6343" stroke-width="2" stroke-linecap="round" />
+              <path id="cat-brow-right" d="M116 52L104 54" stroke="#8b6343" stroke-width="2" stroke-linecap="round" />
 
               <!-- Glossy 3D eyes -->
-              <g class="cat-eyes">
-                <circle cx="72" cy="61" r="6.8" fill="url(#catEye)" />
-                <circle cx="108" cy="61" r="6.8" fill="url(#catEye)" />
+              <g id="cat-eyes" class="cat-eyes">
+                <circle id="cat-eye-left" cx="72" cy="61" r="6.8" fill="url(#catEye)" />
+                <circle id="cat-eye-right" cx="108" cy="61" r="6.8" fill="url(#catEye)" />
                 <!-- Specular catchlights -->
                 <circle cx="69.5" cy="58.5" r="2.3" fill="#ffffff" />
                 <circle cx="105.5" cy="58.5" r="2.3" fill="#ffffff" />
@@ -192,23 +196,25 @@
               </g>
 
               <!-- Animated 3D tears -->
-              <path
-                class="cat-tear cat-tear-left"
-                d="M68 67C68 67 64.5 73 64.5 75.8C64.5 77.8 66.1 79.4 68 79.4C69.9 79.4 71.5 77.8 71.5 75.8C71.5 73 68 67 68 67Z"
-                fill="url(#tearGrad)"
-              />
-              <path
-                class="cat-tear cat-tear-right"
-                d="M112 67C112 67 108.5 73 108.5 75.8C108.5 77.8 110.1 79.4 112 79.4C113.9 79.4 115.5 77.8 115.5 75.8C115.5 73 112 67 112 67Z"
-                fill="url(#tearGrad)"
-              />
+              <g id="cat-tears">
+                <path
+                  class="cat-tear cat-tear-left"
+                  d="M68 67C68 67 64.5 73 64.5 75.8C64.5 77.8 66.1 79.4 68 79.4C69.9 79.4 71.5 77.8 71.5 75.8C71.5 73 68 67 68 67Z"
+                  fill="url(#tearGrad)"
+                />
+                <path
+                  class="cat-tear cat-tear-right"
+                  d="M112 67C112 67 108.5 73 108.5 75.8C108.5 77.8 110.1 79.4 112 79.4C113.9 79.4 115.5 77.8 115.5 75.8C115.5 73 112 67 112 67Z"
+                  fill="url(#tearGrad)"
+                />
+              </g>
 
               <!-- 3D Pink Nose -->
               <path d="M86 69.5C86 68.5 94 68.5 94 69.5L90 74Z" fill="#d9847c" />
               <ellipse cx="89" cy="69.8" rx="1.6" ry="0.7" fill="#f7c6c1" opacity="0.8" />
 
-              <!-- Sad mouth -->
-              <path d="M84 78C86.5 75 93.5 75 96 78" stroke="#8b6343" stroke-width="1.6" stroke-linecap="round" />
+              <!-- Dynamic reaction mouth -->
+              <path id="cat-mouth" d="M85 77C87 76 93 76 95 77" stroke="#8b6343" stroke-width="1.7" stroke-linecap="round" fill="none" />
 
               <!-- Whiskers -->
               <path d="M46 67L63 70M45 74L63 74" stroke="#a68162" stroke-width="1.2" stroke-linecap="round" opacity="0.7" />

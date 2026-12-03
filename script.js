@@ -78,6 +78,16 @@ const noBtn = document.getElementById("no-btn");
 const redInkPrompt = document.getElementById("red-ink-prompt");
 const catStage = document.getElementById("cat-stage");
 const sadCat = document.getElementById("sad-cat");
+const catEarLeft = document.getElementById("cat-ear-left");
+const catEarRight = document.getElementById("cat-ear-right");
+const catBrowLeft = document.getElementById("cat-brow-left");
+const catBrowRight = document.getElementById("cat-brow-right");
+const catEyeLeft = document.getElementById("cat-eye-left");
+const catEyeRight = document.getElementById("cat-eye-right");
+const catTears = document.getElementById("cat-tears");
+const catMouth = document.getElementById("cat-mouth");
+const catBlushLeft = document.getElementById("cat-blush-left");
+const catBlushRight = document.getElementById("cat-blush-right");
 
 const monthLabel = document.getElementById("month-label");
 const calendarDays = document.getElementById("calendar-days");
@@ -203,6 +213,62 @@ window.addEventListener("resize", () => {
   noBtn.style.transform = `translate3d(${noPos.x}px, ${noPos.y}px, 0)`;
 });
 
+function updateCatReaction(count) {
+  const ratio = Math.min(1, count / MAX_NO_CLICKS);
+
+  // 1. Progressive ear droop on every tap
+  const earDroop = (ratio * 16).toFixed(1);
+  if (catEarLeft) catEarLeft.style.transform = `rotate(-${earDroop}deg)`;
+  if (catEarRight) catEarRight.style.transform = `rotate(${earDroop}deg)`;
+
+  // 2. Eyebrows tilt steeper & sadder with every tap
+  const browDrop = (ratio * 3.5).toFixed(2);
+  if (catBrowLeft) {
+    catBrowLeft.setAttribute("d", `M64 ${(52 - Number(browDrop) * 0.6).toFixed(1)}L76 ${(54 + Number(browDrop)).toFixed(1)}`);
+  }
+  if (catBrowRight) {
+    catBrowRight.setAttribute("d", `M116 ${(52 - Number(browDrop) * 0.6).toFixed(1)}L104 ${(54 + Number(browDrop)).toFixed(1)}`);
+  }
+
+  // 3. Eyes widen slightly with pleading shine
+  const eyeRadius = (6.6 + ratio * 1.1).toFixed(2);
+  if (catEyeLeft) catEyeLeft.setAttribute("r", eyeRadius);
+  if (catEyeRight) catEyeRight.setAttribute("r", eyeRadius);
+
+  // 4. Tears appear & grow with taps
+  if (catTears) {
+    catTears.style.opacity = count >= 2 ? String(Math.min(1, 0.25 + ratio * 0.9)) : "0";
+  }
+
+  // 5. Cheek blush deepens as she gets more emotional
+  const blushOpacity = (ratio * 0.45).toFixed(2);
+  if (catBlushLeft) catBlushLeft.setAttribute("opacity", blushOpacity);
+  if (catBlushRight) catBlushRight.setAttribute("opacity", blushOpacity);
+
+  // 6. Mouth expression changes across stages + subtle per-tap tilt
+  if (catMouth) {
+    if (count <= 5) {
+      catMouth.setAttribute("d", "M85 77C87 76.2 93 76.2 95 77");
+    } else if (count <= 14) {
+      catMouth.setAttribute("d", "M84 78C86.5 75.5 93.5 75.5 96 78");
+    } else if (count <= 26) {
+      catMouth.setAttribute("d", "M83 79C85.5 74.5 94.5 74.5 97 79");
+    } else if (count <= 39) {
+      catMouth.setAttribute("d", "M82 79C85 75 88 78 90 76C92 78 95 75 98 79");
+    } else if (count < MAX_NO_CLICKS) {
+      catMouth.setAttribute("d", "M83 80C86 73.5 94 73.5 97 80");
+    } else {
+      catMouth.setAttribute("d", "M82 81C86 73 94 73 98 81");
+    }
+  }
+
+  // 7. Quick blink + head nudge on every single tap
+  sadCat.classList.add("sad-cat--blink");
+  setTimeout(() => {
+    sadCat.classList.remove("sad-cat--blink");
+  }, 150);
+}
+
 noBtn.addEventListener("click", () => {
   if (noCount >= MAX_NO_CLICKS) return;
   noCount += 1;
@@ -212,6 +278,7 @@ noBtn.addEventListener("click", () => {
   sadCat.classList.remove("sad-cat--shake");
   void sadCat.offsetWidth;
   sadCat.classList.add("sad-cat--shake");
+  updateCatReaction(noCount);
 
   // Unique escalating red ink message inside the cat's speech bubble
   redInkPrompt.textContent = getNoPrompt(noCount);

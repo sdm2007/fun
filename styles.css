@@ -415,6 +415,28 @@ body {
   animation: tearDrop 2s ease-in-out 0.45s infinite;
 }
 
+.cat-head,
+.cat-ear-left,
+.cat-ear-right,
+.cat-eyes,
+#cat-tears,
+#cat-blush-left,
+#cat-blush-right,
+#cat-brow-left,
+#cat-brow-right,
+#cat-mouth {
+  transition: transform 260ms var(--ease), opacity 260ms var(--ease);
+}
+
+.cat-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sad-cat--blink .cat-eyes {
+  transform: scaleY(0.18);
+}
+
 .cat-heart-broken {
   opacity: 0;
   transform: scale(0.92);
