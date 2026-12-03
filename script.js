@@ -100,6 +100,8 @@ const backupTime = document.getElementById("backup-time");
 const backupNote = document.getElementById("backup-note");
 const backupNocount = document.getElementById("backup-nocount");
 const resetBtn = document.getElementById("reset-btn");
+const waterCanvas = document.getElementById("water-canvas");
+const stoneBtn = document.getElementById("stone-btn");
 
 // State
 let noCount = 0;
@@ -512,3 +514,330 @@ resetBtn.addEventListener("click", () => {
   bookView.hidden = false;
   bookView.classList.add("view--active");
 });
+
+// ----------------------------------------------------------------------------
+// Interactive Pond Water Background & Stone Skipping
+// ----------------------------------------------------------------------------
+(function initPondWater() {
+  if (!waterCanvas) return;
+  const ctx = waterCanvas.getContext("2d");
+  if (!ctx) return;
+
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+
+  const ripples = [];
+  const droplets = [];
+  const stones = [];
+
+  const pointer = {
+    x: -9999,
+    y: -9999,
+    vx: 0,
+    vy: 0,
+    active: false,
+    lastWakeTime: 0,
+  };
+
+  function resizeCanvas() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = document.documentElement.clientWidth;
+    height = document.documentElement.clientHeight;
+    waterCanvas.width = Math.floor(width * dpr);
+    waterCanvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  resizeCanvas();
+  window.addEventListener("resize", resizeCanvas);
+
+  function addRipple(x, y, maxRadius = 90, alpha = 0.42, rings = 3) {
+    for (let i = 0; i < rings; i += 1) {
+      ripples.push({
+        x,
+        y,
+        radius: 4 + i * 6,
+        maxRadius: maxRadius + i * 24,
+        speed: 1.5 - i * 0.16,
+        alpha: alpha * (1 - i * 0.22),
+        delay: i * 5,
+      });
+    }
+  }
+
+  function addSplash(x, y, count = 8) {
+    for (let i = 0; i < count; i += 1) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const speed = 1.2 + Math.random() * 2.4;
+      droplets.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1.2,
+        radius: 1.5 + Math.random() * 1.8,
+        life: 1,
+      });
+    }
+  }
+
+  // Move water with cursor
+  window.addEventListener("pointermove", (event) => {
+    const dx = event.clientX - pointer.x;
+    const dy = event.clientY - pointer.y;
+    pointer.vx = pointer.active ? dx : 0;
+    pointer.vy = pointer.active ? dy : 0;
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+    pointer.active = true;
+
+    const now = performance.now();
+    const speed = Math.hypot(pointer.vx, pointer.vy);
+    const overUI = Boolean(event.target.closest(".card, button, input, a"));
+
+    if (!overUI && speed > 4 && now - pointer.lastWakeTime > 48) {
+      pointer.lastWakeTime = now;
+      addRipple(pointer.x, pointer.y, Math.min(58, 26 + speed * 0.7), 0.24, 2);
+    }
+  });
+
+  window.addEventListener("pointerleave", () => {
+    pointer.active = false;
+  });
+
+  // Click anywhere on water to create ripples
+  window.addEventListener("pointerdown", (event) => {
+    if (event.target.closest(".card, button, input, a")) return;
+    addRipple(event.clientX, event.clientY, 115, 0.48, 3);
+    addSplash(event.clientX, event.clientY, 6);
+  });
+
+  // Throw stone in water
+  if (stoneBtn) {
+    stoneBtn.addEventListener("click", () => {
+      const cardEl = document.querySelector(".card");
+      const cardRect = cardEl ? cardEl.getBoundingClientRect() : null;
+
+      // Pick an open water target outside the card
+      let targetX = width * (Math.random() < 0.5 ? 0.16 : 0.84);
+      let targetY = height * (0.22 + Math.random() * 0.56);
+
+      if (cardRect) {
+        const leftSpace = cardRect.left;
+        const rightSpace = width - cardRect.right;
+        const topSpace = cardRect.top;
+        const bottomSpace = height - cardRect.bottom;
+
+        if (leftSpace > 70 || rightSpace > 70) {
+          const useLeft =
+            leftSpace > rightSpace ? Math.random() < 0.7 : Math.random() < 0.3;
+          if (useLeft && leftSpace > 60) {
+            targetX = 36 + Math.random() * Math.max(20, leftSpace - 72);
+          } else if (rightSpace > 60) {
+            targetX =
+              cardRect.right + 36 + Math.random() * Math.max(20, rightSpace - 72);
+          }
+        } else if (topSpace > 60 || bottomSpace > 60) {
+          targetX = 40 + Math.random() * Math.max(40, width - 80);
+          targetY =
+            topSpace > bottomSpace
+              ? 30 + Math.random() * Math.max(20, topSpace - 50)
+              : cardRect.bottom + 24 + Math.random() * Math.max(20, bottomSpace - 80);
+        }
+      }
+
+      const startX = width - 44;
+      const startY = height - 40;
+
+      stones.push({
+        startX,
+        startY,
+        targetX,
+        targetY,
+        progress: 0,
+        duration: 1.25,
+        bouncesTriggered: [false, false, false],
+      });
+    });
+  }
+
+  let time = 0;
+
+  function drawFrame() {
+    time += 0.014;
+
+    // Pond gradient base
+    const grad = ctx.createLinearGradient(0, 0, width, height);
+    grad.addColorStop(0, "#dfece4");
+    grad.addColorStop(0.55, "#cde0d5");
+    grad.addColorStop(1, "#bdd4c7");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Gentle sunlit water waves that bend near the cursor
+    ctx.lineWidth = 1.2;
+    const rowSpacing = 38;
+    for (let y = 20; y < height + rowSpacing; y += rowSpacing) {
+      ctx.beginPath();
+      for (let x = 0; x <= width; x += 24) {
+        let waveY =
+          y +
+          Math.sin(x * 0.012 + time + y * 0.02) * 4.5 +
+          Math.cos(x * 0.006 - time * 0.7) * 2.5;
+
+        if (pointer.active) {
+          const dx = x - pointer.x;
+          const dy = waveY - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 140) {
+            const push = (1 - dist / 140) * 12;
+            waveY += Math.sin(dist * 0.08 - time * 4) * push;
+          }
+        }
+
+        if (x === 0) {
+          ctx.moveTo(x, waveY);
+        } else {
+          ctx.lineTo(x, waveY);
+        }
+      }
+      ctx.strokeStyle = "rgba(47, 107, 79, 0.075)";
+      ctx.stroke();
+    }
+
+    // Soft cursor glow on water
+    if (pointer.active) {
+      const aura = ctx.createRadialGradient(
+        pointer.x,
+        pointer.y,
+        4,
+        pointer.x,
+        pointer.y,
+        96
+      );
+      aura.addColorStop(0, "rgba(253, 251, 247, 0.24)");
+      aura.addColorStop(1, "rgba(253, 251, 247, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(pointer.x, pointer.y, 96, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Update & draw ripples
+    for (let i = ripples.length - 1; i >= 0; i -= 1) {
+      const r = ripples[i];
+      if (r.delay > 0) {
+        r.delay -= 1;
+        continue;
+      }
+      r.radius += r.speed;
+      const progress = r.radius / r.maxRadius;
+      const currentAlpha = r.alpha * (1 - progress);
+
+      if (currentAlpha <= 0.01 || r.radius >= r.maxRadius) {
+        ripples.splice(i, 1);
+        continue;
+      }
+
+      ctx.beginPath();
+      ctx.ellipse(r.x, r.y, r.radius, r.radius * 0.62, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(253, 251, 247, ${currentAlpha * 1.15})`;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(
+        r.x,
+        r.y,
+        Math.max(1, r.radius - 2),
+        Math.max(1, (r.radius - 2) * 0.62),
+        0,
+        0,
+        Math.PI * 2
+      );
+      ctx.strokeStyle = `rgba(47, 107, 79, ${currentAlpha * 0.45})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // Update & draw splash droplets
+    for (let i = droplets.length - 1; i >= 0; i -= 1) {
+      const d = droplets[i];
+      d.x += d.vx;
+      d.y += d.vy;
+      d.vy += 0.11;
+      d.life -= 0.032;
+
+      if (d.life <= 0) {
+        droplets.splice(i, 1);
+        continue;
+      }
+
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.radius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(253, 251, 247, ${d.life * 0.75})`;
+      ctx.fill();
+    }
+
+    // Update & draw skipping stones
+    for (let i = stones.length - 1; i >= 0; i -= 1) {
+      const s = stones[i];
+      s.progress += 1 / (60 * s.duration);
+      const t = Math.min(1, s.progress);
+
+      const x = s.startX + (s.targetX - s.startX) * t;
+      const baseY = s.startY + (s.targetY - s.startY) * t;
+
+      // 3-skip arc
+      let arcHeight = 0;
+      if (t < 0.42) {
+        const localT = t / 0.42;
+        arcHeight = Math.sin(localT * Math.PI) * 58;
+      } else if (t < 0.74) {
+        const localT = (t - 0.42) / 0.32;
+        arcHeight = Math.sin(localT * Math.PI) * 30;
+        if (!s.bouncesTriggered[0]) {
+          s.bouncesTriggered[0] = true;
+          addRipple(x, baseY, 56, 0.36, 2);
+          addSplash(x, baseY, 5);
+        }
+      } else {
+        const localT = (t - 0.74) / 0.26;
+        arcHeight = Math.sin(localT * Math.PI) * 14;
+        if (!s.bouncesTriggered[1]) {
+          s.bouncesTriggered[1] = true;
+          addRipple(x, baseY, 68, 0.4, 2);
+          addSplash(x, baseY, 6);
+        }
+      }
+
+      const drawY = baseY - arcHeight;
+
+      // Shadow on water
+      ctx.beginPath();
+      ctx.ellipse(x, baseY + 2, 6, 3, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(31, 27, 22, 0.16)";
+      ctx.fill();
+
+      // Pebble
+      ctx.beginPath();
+      ctx.ellipse(x, drawY, 7, 5, t * 6, 0, Math.PI * 2);
+      ctx.fillStyle = "#5e554a";
+      ctx.fill();
+      ctx.strokeStyle = "#1f1b16";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      if (t >= 1 && !s.bouncesTriggered[2]) {
+        s.bouncesTriggered[2] = true;
+        addRipple(s.targetX, s.targetY, 125, 0.55, 3);
+        addSplash(s.targetX, s.targetY, 10);
+        stones.splice(i, 1);
+      }
+    }
+
+    requestAnimationFrame(drawFrame);
+  }
+
+  requestAnimationFrame(drawFrame);
+})();

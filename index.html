@@ -13,6 +13,15 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <canvas id="water-canvas" class="water-canvas" aria-hidden="true"></canvas>
+
+  <button id="stone-btn" type="button" class="stone-btn">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M5 15c-1.5-2.5-.5-6 2.5-7.5C10.5 6 15 6.5 18 9c2.5 2 2.5 5.5.5 7.5-2 2-6 2.5-9.5 1.5-2-.6-3.2-1.6-4-3Z" />
+    </svg>
+    <span>Throw stone</span>
+  </button>
+
   <main class="page">
     <section class="card" aria-live="polite">
       <!-- View 1: Invitation Question -->
@@ -118,13 +127,13 @@
         <div class="actions">
           <div class="yes-stack">
             <button id="yes-btn" type="button" class="btn btn--primary btn--yes">
-              Yes
+              <span class="btn-label">Yes</span>
             </button>
             <p id="red-ink-prompt" class="red-ink" aria-live="assertive"></p>
           </div>
 
           <button id="no-btn" type="button" class="btn btn--secondary">
-            No
+            <span class="btn-label">No</span>
           </button>
         </div>
       </div>
