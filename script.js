@@ -403,43 +403,57 @@ bookingForm.addEventListener("submit", async (event) => {
   }
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 5000);
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
 
   try {
+    const formData = new FormData();
+    formData.append("_subject", `${CONFIG.subject}: ${payload.dateReadable}`);
+    formData.append("_captcha", "false");
+    formData.append("date", payload.dateReadable);
+    formData.append("date_iso", payload.dateISO);
+    formData.append("time_of_day", payload.time);
+    formData.append("note", payload.note || "None");
+    formData.append("no_clicks_before_yes", String(payload.noCount));
+
     const response = await fetch(
       `https://formsubmit.co/ajax/${encodeURIComponent(CONFIG.ownerEmail)}`,
       {
         method: "POST",
         signal: controller.signal,
         headers: {
-          "Content-Type": "application/json",
           Accept: "application/json",
         },
-        body: JSON.stringify({
-          _subject: `${CONFIG.subject}: ${payload.dateReadable}`,
-          _captcha: "false",
-          date: payload.dateReadable,
-          date_iso: payload.dateISO,
-          time_of_day: payload.time,
-          note: payload.note || "None",
-          no_clicks_before_yes: String(payload.noCount),
-        }),
+        body: formData,
       }
     );
 
     const data = await response.json().catch(() => null);
-    if (!response.ok || (data && data.success === "false")) {
-      throw new Error("Email request failed");
+    if (!response.ok || (data && (data.success === "false" || data.success === false))) {
+      const serverMsg = data && data.message ? data.message : "Email request failed";
+      throw new Error(serverMsg);
     }
 
     showConfirmation(payload, true);
   } catch (err) {
-    // Fast fallback to mailto if network is slow, timed out, or blocked
+    // Fallback to mailto with an accurate status message
     showConfirmation(payload, false);
-    setupNotice.querySelector(".setup-notice-title").textContent =
-      "Email service timed out or could not be reached";
-    setupNotice.querySelector(".setup-notice-body").textContent =
-      "Use your mail app below to send this booking immediately.";
+    const msg = err && err.message ? err.message : "";
+    if (msg.toLowerCase().includes("activat")) {
+      setupNotice.querySelector(".setup-notice-title").textContent =
+        "One-time email activation required";
+      setupNotice.querySelector(".setup-notice-body").textContent =
+        `FormSubmit sent an activation link to ${CONFIG.ownerEmail}. Check your inbox (and spam folder), click Activate, then future dates will send automatically.`;
+    } else if (err && err.name === "AbortError") {
+      setupNotice.querySelector(".setup-notice-title").textContent =
+        "Email service took too long to respond";
+      setupNotice.querySelector(".setup-notice-body").textContent =
+        "Use your mail app below to send this booking immediately.";
+    } else {
+      setupNotice.querySelector(".setup-notice-title").textContent =
+        "Could not reach email service";
+      setupNotice.querySelector(".setup-notice-body").textContent =
+        msg || "Use your mail app below to send this booking immediately.";
+    }
   } finally {
     clearTimeout(timeoutId);
     submitBtn.disabled = false;
