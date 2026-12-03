@@ -1,21 +1,21 @@
 :root {
-  /* Soft, eye-friendly warm paper & sage-pond palette */
-  --bg: #f5f1e8;
-  --card: #fcf9f2;
-  --raised: #ede6da;
-  --hairline: rgba(36, 32, 27, 0.08);
-  --hairline-strong: rgba(36, 32, 27, 0.15);
+  /* Soft, eye-friendly warm paper & calm lake-blue palette */
+  --bg: #f5f3ef;
+  --card: #fcfbf8;
+  --raised: #ebe9e4;
+  --hairline: rgba(31, 36, 44, 0.08);
+  --hairline-strong: rgba(31, 36, 44, 0.15);
 
   /* Text roles */
-  --text-primary: #24201b;
-  --text-secondary: #5c544a;
-  --text-muted: #786f63;
+  --text-primary: #1e242c;
+  --text-secondary: #525c68;
+  --text-muted: #6f7985;
 
-  /* Pond moss accent & soft crimson ink */
-  --accent: #2e694d;
-  --accent-hover: #24553e;
-  --accent-soft: rgba(46, 105, 77, 0.1);
-  --on-accent: #fcf9f2;
+  /* Calm lake-blue accent & soft crimson ink */
+  --accent: #2b5f8a;
+  --accent-hover: #214c70;
+  --accent-soft: rgba(43, 95, 138, 0.1);
+  --on-accent: #fcfbf8;
   --red-ink: #c23b3b;
 
   /* Motion */
@@ -41,7 +41,7 @@ body {
 
 body {
   min-height: 100vh;
-  background-color: #d6e4dc;
+  background-color: #c7d9e8;
   color: var(--text-primary);
   font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 15px;
@@ -270,15 +270,24 @@ body {
   animation: fadeRise 420ms var(--ease) 190ms both;
 }
 
-/* Sad 3D cat */
-.sad-cat {
-  width: 148px;
-  margin-top: 12px;
+/* Sad 3D cat + speech bubble */
+.cat-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 14px;
+  width: 100%;
   animation: fadeRise 380ms var(--ease) both;
 }
 
-.sad-cat[hidden] {
+.cat-stage[hidden] {
   display: none;
+}
+
+.sad-cat {
+  width: 132px;
+  flex-shrink: 0;
 }
 
 .sad-cat svg {
@@ -286,6 +295,30 @@ body {
   width: 100%;
   height: auto;
   overflow: visible;
+}
+
+.speech-bubble {
+  position: relative;
+  max-width: 210px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background-color: var(--bg);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: 0 4px 12px rgba(30, 36, 44, 0.06);
+  text-align: left;
+}
+
+.speech-bubble::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  background-color: var(--bg);
+  border-left: 1px solid var(--hairline-strong);
+  border-bottom: 1px solid var(--hairline-strong);
+  transform: translateY(-50%) rotate(45deg);
 }
 
 @keyframes catBreathe {
@@ -391,7 +424,16 @@ body {
 }
 
 .cat-heart-whole {
-  transition: opacity 220ms var(--ease), transform 220ms var(--ease);
+  opacity: 0;
+  transform: scale(0.85);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 280ms var(--ease), transform 320ms var(--ease);
+}
+
+.sad-cat--show-heart .cat-heart-whole {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .sad-cat--broken .cat-heart-whole {

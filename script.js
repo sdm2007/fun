@@ -48,7 +48,7 @@ const NO_PROMPTS = [
   "Please reconsider before no runs out.",
   "You are really making me work for this.",
   "Ten-ish tries left before I give up.",
-  "The green button is practically a billboard now.",
+  "The blue button is practically a billboard now.",
   "Are you just clicking no for fun?",
   "Okay, that one actually hurt a little.",
   "My optimism is hanging by a thread.",
@@ -76,6 +76,7 @@ const doneView = document.getElementById("done-view");
 const yesBtn = document.getElementById("yes-btn");
 const noBtn = document.getElementById("no-btn");
 const redInkPrompt = document.getElementById("red-ink-prompt");
+const catStage = document.getElementById("cat-stage");
 const sadCat = document.getElementById("sad-cat");
 
 const monthLabel = document.getElementById("month-label");
@@ -206,13 +207,13 @@ noBtn.addEventListener("click", () => {
   if (noCount >= MAX_NO_CLICKS) return;
   noCount += 1;
 
-  // Reveal and animate the sad cat on every No tap
-  sadCat.hidden = false;
+  // Reveal and animate the sad cat + speech bubble on every No tap
+  catStage.hidden = false;
   sadCat.classList.remove("sad-cat--shake");
   void sadCat.offsetWidth;
   sadCat.classList.add("sad-cat--shake");
 
-  // Unique escalating red ink message below Yes
+  // Unique escalating red ink message inside the cat's speech bubble
   redInkPrompt.textContent = getNoPrompt(noCount);
   redInkPrompt.classList.remove("red-ink--animate");
   void redInkPrompt.offsetWidth;
@@ -226,8 +227,14 @@ noBtn.addEventListener("click", () => {
   yesBtn.style.fontSize = `${fontSize}px`;
   yesBtn.style.padding = `${padY}px ${padX}px`;
 
+  // Only reveal the heart near the end (hidden initially)
+  if (noCount >= 44 && noCount < MAX_NO_CLICKS) {
+    sadCat.classList.add("sad-cat--show-heart");
+  }
+
   if (noCount >= MAX_NO_CLICKS) {
     // 50th No: break the cat's heart and end the No sequence
+    sadCat.classList.remove("sad-cat--show-heart");
     sadCat.classList.add("sad-cat--broken");
     noBtn.hidden = true;
     return;
@@ -666,11 +673,11 @@ resetBtn.addEventListener("click", () => {
   function drawFrame() {
     time += 0.014;
 
-    // Pond gradient base (calm, eye-friendly sunlit sage-teal water)
+    // Pond gradient base (calm, eye-friendly sunlit lake-blue water)
     const grad = ctx.createLinearGradient(0, 0, width, height);
-    grad.addColorStop(0, "#cedfd5");
-    grad.addColorStop(0.55, "#bdd3c7");
-    grad.addColorStop(1, "#adc7b9");
+    grad.addColorStop(0, "#d4e3ef");
+    grad.addColorStop(0.55, "#c0d5e6");
+    grad.addColorStop(1, "#abc6dd");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
 
@@ -701,7 +708,7 @@ resetBtn.addEventListener("click", () => {
           ctx.lineTo(x, waveY);
         }
       }
-      ctx.strokeStyle = "rgba(47, 107, 79, 0.075)";
+      ctx.strokeStyle = "rgba(43, 95, 138, 0.08)";
       ctx.stroke();
     }
 
@@ -755,7 +762,7 @@ resetBtn.addEventListener("click", () => {
         0,
         Math.PI * 2
       );
-      ctx.strokeStyle = `rgba(47, 107, 79, ${currentAlpha * 0.45})`;
+      ctx.strokeStyle = `rgba(43, 95, 138, ${currentAlpha * 0.45})`;
       ctx.lineWidth = 1;
       ctx.stroke();
     }

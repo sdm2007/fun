@@ -35,29 +35,29 @@
             <path
               class="pond-lily"
               d="M96 52C96 46.5 104 42 114 42C123 42 130 46 131 51.5L114 52L126 57.5C122.5 60 118.5 61 114 61C104 61 96 57 96 52Z"
-              fill="#2f6b4f"
-              fill-opacity="0.16"
-              stroke="#2f6b4f"
+              fill="#2b5f8a"
+              fill-opacity="0.14"
+              stroke="#2b5f8a"
               stroke-width="1.25"
               stroke-linejoin="round"
             />
             <!-- Reeds on left -->
             <g class="pond-reeds-left">
-              <path d="M44 64C43 48 40 34 36 20" stroke="#7b7266" stroke-width="1.25" stroke-linecap="round" />
-              <path d="M52 66C53 50 56 36 61 24" stroke="#7b7266" stroke-width="1.25" stroke-linecap="round" />
-              <ellipse cx="36" cy="20" rx="2.5" ry="6" transform="rotate(-12 36 20)" fill="#7b7266" />
+              <path d="M44 64C43 48 40 34 36 20" stroke="#786f63" stroke-width="1.25" stroke-linecap="round" />
+              <path d="M52 66C53 50 56 36 61 24" stroke="#786f63" stroke-width="1.25" stroke-linecap="round" />
+              <ellipse cx="36" cy="20" rx="2.5" ry="6" transform="rotate(-12 36 20)" fill="#786f63" />
             </g>
             <!-- Reeds on right -->
             <g class="pond-reeds-right">
-              <path d="M192 64C194 49 197 36 202 22" stroke="#7b7266" stroke-width="1.25" stroke-linecap="round" />
-              <path d="M184 66C184 53 181 42 177 32" stroke="#7b7266" stroke-width="1.25" stroke-linecap="round" />
+              <path d="M192 64C194 49 197 36 202 22" stroke="#786f63" stroke-width="1.25" stroke-linecap="round" />
+              <path d="M184 66C184 53 181 42 177 32" stroke="#786f63" stroke-width="1.25" stroke-linecap="round" />
             </g>
             <!-- Subtle drifting leaf -->
             <path
               class="pond-leaf"
               d="M148 63C152 60 158 60 161 63C157 66 151 66 148 63Z"
-              fill="#2f6b4f"
-              fill-opacity="0.28"
+              fill="#2b5f8a"
+              fill-opacity="0.24"
             />
           </svg>
         </div>
@@ -65,9 +65,10 @@
         <h1 class="headline">Will you go to the pond with me?</h1>
         <p class="subcopy">Just a quiet walk by the water, nothing complicated.</p>
 
-        <!-- 3D-shaded animated sad cat (appears when No is tapped; heart breaks at 50) -->
-        <div id="sad-cat" class="sad-cat" hidden aria-hidden="true">
-          <svg viewBox="0 0 180 165" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- 3D-shaded animated sad cat + speech bubble (appears when No is tapped) -->
+        <div id="cat-stage" class="cat-stage" hidden>
+          <div id="sad-cat" class="sad-cat" aria-hidden="true">
+            <svg viewBox="0 0 180 165" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <!-- Soft ground shadow -->
               <radialGradient id="catShadow" cx="50%" cy="50%" r="50%">
@@ -236,15 +237,17 @@
               />
             </g>
           </svg>
+          </div>
+
+          <div class="speech-bubble">
+            <p id="red-ink-prompt" class="red-ink" aria-live="assertive"></p>
+          </div>
         </div>
 
         <div class="actions">
-          <div class="yes-stack">
-            <button id="yes-btn" type="button" class="btn btn--primary btn--yes">
-              <span class="btn-label">Yes</span>
-            </button>
-            <p id="red-ink-prompt" class="red-ink" aria-live="assertive"></p>
-          </div>
+          <button id="yes-btn" type="button" class="btn btn--primary btn--yes">
+            <span class="btn-label">Yes</span>
+          </button>
 
           <button id="no-btn" type="button" class="btn btn--secondary">
             <span class="btn-label">No</span>
