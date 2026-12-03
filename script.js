@@ -666,11 +666,11 @@ resetBtn.addEventListener("click", () => {
   function drawFrame() {
     time += 0.014;
 
-    // Pond gradient base
+    // Pond gradient base (calm, eye-friendly sunlit sage-teal water)
     const grad = ctx.createLinearGradient(0, 0, width, height);
-    grad.addColorStop(0, "#dfece4");
-    grad.addColorStop(0.55, "#cde0d5");
-    grad.addColorStop(1, "#bdd4c7");
+    grad.addColorStop(0, "#cedfd5");
+    grad.addColorStop(0.55, "#bdd3c7");
+    grad.addColorStop(1, "#adc7b9");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
 

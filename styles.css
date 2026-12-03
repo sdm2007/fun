@@ -1,22 +1,22 @@
 :root {
-  /* Warm paper neutral ramp */
-  --bg: #f7f4ee;
-  --card: #fdfbf7;
-  --raised: #efe9df;
-  --hairline: rgba(31, 27, 22, 0.09);
-  --hairline-strong: rgba(31, 27, 22, 0.16);
+  /* Soft, eye-friendly warm paper & sage-pond palette */
+  --bg: #f5f1e8;
+  --card: #fcf9f2;
+  --raised: #ede6da;
+  --hairline: rgba(36, 32, 27, 0.08);
+  --hairline-strong: rgba(36, 32, 27, 0.15);
 
   /* Text roles */
-  --text-primary: #1f1b16;
-  --text-secondary: #5e554a;
-  --text-muted: #7b7266;
+  --text-primary: #24201b;
+  --text-secondary: #5c544a;
+  --text-muted: #786f63;
 
-  /* Pond moss accent & red ink */
-  --accent: #2f6b4f;
-  --accent-hover: #25573f;
-  --accent-soft: rgba(47, 107, 79, 0.1);
-  --on-accent: #fdfbf7;
-  --red-ink: #dc2626;
+  /* Pond moss accent & soft crimson ink */
+  --accent: #2e694d;
+  --accent-hover: #24553e;
+  --accent-soft: rgba(46, 105, 77, 0.1);
+  --on-accent: #fcf9f2;
+  --red-ink: #c23b3b;
 
   /* Motion */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -270,11 +270,11 @@ body {
   animation: fadeRise 420ms var(--ease) 190ms both;
 }
 
-/* Sad cat */
+/* Sad 3D cat */
 .sad-cat {
-  width: 112px;
-  margin-top: 16px;
-  animation: fadeRise 320ms var(--ease) both;
+  width: 148px;
+  margin-top: 12px;
+  animation: fadeRise 380ms var(--ease) both;
 }
 
 .sad-cat[hidden] {
@@ -288,16 +288,90 @@ body {
   overflow: visible;
 }
 
+@keyframes catBreathe {
+  0%,
+  100% {
+    transform: scaleY(1) translateY(0px);
+  }
+  50% {
+    transform: scaleY(1.022) translateY(-1px);
+  }
+}
+
+@keyframes catHeadBob {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(1.5px) rotate(-1.2deg);
+  }
+}
+
+@keyframes tailSway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes earTwitch {
+  0%,
+  88%,
+  100% {
+    transform: rotate(0deg);
+  }
+  92% {
+    transform: rotate(-5deg);
+  }
+  96% {
+    transform: rotate(2deg);
+  }
+}
+
 @keyframes tearDrop {
   0%,
   100% {
-    transform: translateY(0px);
-    opacity: 0.9;
+    transform: translateY(0px) scale(1);
+    opacity: 0.92;
   }
   50% {
-    transform: translateY(3px);
-    opacity: 0.5;
+    transform: translateY(4px) scale(0.95);
+    opacity: 0.55;
   }
+}
+
+.cat-body {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: catBreathe 3.4s ease-in-out infinite;
+}
+
+.cat-head {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: catHeadBob 3.4s ease-in-out infinite;
+}
+
+.cat-tail {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: tailSway 4.2s ease-in-out infinite;
+}
+
+.cat-ear-left {
+  transform-box: fill-box;
+  transform-origin: bottom right;
+  animation: earTwitch 5.5s ease-in-out infinite;
+}
+
+.cat-ear-right {
+  transform-box: fill-box;
+  transform-origin: bottom left;
+  animation: earTwitch 6.2s ease-in-out 1.4s infinite reverse;
 }
 
 .cat-tear-left {
@@ -305,7 +379,7 @@ body {
 }
 
 .cat-tear-right {
-  animation: tearDrop 2s ease-in-out 0.4s infinite;
+  animation: tearDrop 2s ease-in-out 0.45s infinite;
 }
 
 .cat-heart-broken {
@@ -460,6 +534,11 @@ body {
   .pond-reeds-right,
   .pond-leaf,
   .sad-cat,
+  .cat-body,
+  .cat-head,
+  .cat-tail,
+  .cat-ear-left,
+  .cat-ear-right,
   .cat-tear-left,
   .cat-tear-right,
   .sad-cat--shake,

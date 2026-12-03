@@ -65,60 +65,174 @@
         <h1 class="headline">Will you go to the pond with me?</h1>
         <p class="subcopy">Just a quiet walk by the water, nothing complicated.</p>
 
-        <!-- Sad cat (appears when No is tapped; heart breaks at 50) -->
+        <!-- 3D-shaded animated sad cat (appears when No is tapped; heart breaks at 50) -->
         <div id="sad-cat" class="sad-cat" hidden aria-hidden="true">
-          <svg viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- Ears -->
-            <path d="M30 42L24 18L46 30" fill="#efe9df" stroke="#5e554a" stroke-width="1.6" stroke-linejoin="round" />
-            <path d="M90 42L96 18L74 30" fill="#efe9df" stroke="#5e554a" stroke-width="1.6" stroke-linejoin="round" />
-            <!-- Head -->
-            <ellipse cx="60" cy="54" rx="34" ry="28" fill="#fdfbf7" stroke="#5e554a" stroke-width="1.6" />
-            <!-- Sad eyebrows -->
-            <path d="M39 42L49 45" stroke="#5e554a" stroke-width="1.5" stroke-linecap="round" />
-            <path d="M81 42L71 45" stroke="#5e554a" stroke-width="1.5" stroke-linecap="round" />
-            <!-- Eyes -->
-            <circle cx="45" cy="50" r="3.2" fill="#1f1b16" />
-            <circle cx="75" cy="50" r="3.2" fill="#1f1b16" />
-            <circle cx="44" cy="48.8" r="1" fill="#fdfbf7" />
-            <circle cx="74" cy="48.8" r="1" fill="#fdfbf7" />
-            <!-- Animated tears -->
-            <path class="cat-tear cat-tear-left" d="M44 55C44 55 41.5 59.5 41.5 61.5C41.5 62.9 42.6 64 44 64C45.4 64 46.5 62.9 46.5 61.5C46.5 59.5 44 55 44 55Z" fill="#6b9ac4" />
-            <path class="cat-tear cat-tear-right" d="M76 55C76 55 73.5 59.5 73.5 61.5C73.5 62.9 74.6 64 76 64C77.4 64 78.5 62.9 78.5 61.5C78.5 59.5 76 55 76 55Z" fill="#6b9ac4" />
-            <!-- Nose & sad mouth -->
-            <path d="M57.5 57H62.5L60 60Z" fill="#5e554a" />
-            <path d="M53 66C55.5 62.5 64.5 62.5 67 66" stroke="#5e554a" stroke-width="1.5" stroke-linecap="round" />
-            <!-- Whiskers -->
-            <path d="M22 53L34 55M21 60L34 59" stroke="#7b7266" stroke-width="1.2" stroke-linecap="round" />
-            <path d="M98 53L86 55M99 60L86 59" stroke="#7b7266" stroke-width="1.2" stroke-linecap="round" />
-            <!-- Heart (intact until 50th No, then breaks) -->
+          <svg viewBox="0 0 180 165" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- Soft ground shadow -->
+              <radialGradient id="catShadow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#2b231b" stop-opacity="0.22" />
+                <stop offset="70%" stop-color="#2b231b" stop-opacity="0.08" />
+                <stop offset="100%" stop-color="#2b231b" stop-opacity="0" />
+              </radialGradient>
+
+              <!-- 3D fur gradients (warm cream-caramel) -->
+              <radialGradient id="furHead" cx="38%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#faeee0" />
+                <stop offset="52%" stop-color="#e5c5a3" />
+                <stop offset="88%" stop-color="#c99f77" />
+                <stop offset="100%" stop-color="#b58860" />
+              </radialGradient>
+
+              <radialGradient id="furBody" cx="42%" cy="28%" r="70%">
+                <stop offset="0%" stop-color="#f7e8d6" />
+                <stop offset="55%" stop-color="#dfb994" />
+                <stop offset="100%" stop-color="#bc9169" />
+              </radialGradient>
+
+              <radialGradient id="furMuzzle" cx="45%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fffaf3" />
+                <stop offset="70%" stop-color="#f3e2cf" />
+                <stop offset="100%" stop-color="#dfc3a5" />
+              </radialGradient>
+
+              <linearGradient id="furEar" x1="20%" y1="0%" x2="80%" y2="100%">
+                <stop offset="0%" stop-color="#ecd0b2" />
+                <stop offset="100%" stop-color="#b88b63" />
+              </linearGradient>
+
+              <linearGradient id="innerEar" x1="50%" y1="0%" x2="50%" y2="100%">
+                <stop offset="0%" stop-color="#efb8b3" />
+                <stop offset="100%" stop-color="#d48c86" />
+              </linearGradient>
+
+              <radialGradient id="catEye" cx="35%" cy="32%" r="65%">
+                <stop offset="0%" stop-color="#473a2f" />
+                <stop offset="55%" stop-color="#241c16" />
+                <stop offset="100%" stop-color="#140f0b" />
+              </radialGradient>
+
+              <linearGradient id="tearGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+                <stop offset="0%" stop-color="#a8d1f0" stop-opacity="0.95" />
+                <stop offset="100%" stop-color="#5d94c4" stop-opacity="0.95" />
+              </linearGradient>
+
+              <radialGradient id="heart3d" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#f07575" />
+                <stop offset="50%" stop-color="#cf4444" />
+                <stop offset="100%" stop-color="#9c2727" />
+              </radialGradient>
+            </defs>
+
+            <!-- Ground shadow -->
+            <ellipse cx="90" cy="144" rx="48" ry="10" fill="url(#catShadow)" />
+
+            <!-- Swaying 3D tail -->
+            <path
+              class="cat-tail"
+              d="M120 128C142 126 154 110 148 93C145 85 137 87 138 94C140 105 132 115 117 118"
+              stroke="url(#furBody)"
+              stroke-width="11"
+              stroke-linecap="round"
+            />
+
+            <!-- Sitting body (breathing) -->
+            <g class="cat-body">
+              <path
+                d="M54 136C52 110 62 86 90 86C118 86 128 110 126 136C125 142 116 144 90 144C64 144 55 142 54 136Z"
+                fill="url(#furBody)"
+              />
+              <!-- Belly patch -->
+              <ellipse cx="90" cy="120" rx="18" ry="19" fill="url(#furMuzzle)" opacity="0.85" />
+              <!-- Front paws -->
+              <ellipse cx="74" cy="140" rx="11" ry="6.5" fill="url(#furMuzzle)" />
+              <ellipse cx="106" cy="140" rx="11" ry="6.5" fill="url(#furMuzzle)" />
+              <path d="M70 140v3M74 140.5v3M78 140v3" stroke="#c5a486" stroke-width="1" stroke-linecap="round" />
+              <path d="M102 140v3M106 140.5v3M110 140v3" stroke="#c5a486" stroke-width="1" stroke-linecap="round" />
+            </g>
+
+            <!-- 3D Head group -->
+            <g class="cat-head">
+              <!-- Left & Right Ears -->
+              <g class="cat-ear-left">
+                <path d="M52 52L43 22C42 18 46 16 50 19L72 36Z" fill="url(#furEar)" />
+                <path d="M53 47L47 26L65 38Z" fill="url(#innerEar)" />
+              </g>
+              <g class="cat-ear-right">
+                <path d="M128 52L137 22C138 18 134 16 130 19L108 36Z" fill="url(#furEar)" />
+                <path d="M127 47L133 26L115 38Z" fill="url(#innerEar)" />
+              </g>
+
+              <!-- Head sphere -->
+              <ellipse cx="90" cy="64" rx="40" ry="33" fill="url(#furHead)" />
+
+              <!-- Subtle tabby forehead stripes -->
+              <path d="M84 36C85 40 85 43 84 46" stroke="#b3865e" stroke-width="2.2" stroke-linecap="round" opacity="0.55" />
+              <path d="M90 34C90 39 90 43 90 47" stroke="#b3865e" stroke-width="2.4" stroke-linecap="round" opacity="0.65" />
+              <path d="M96 36C95 40 95 43 96 46" stroke="#b3865e" stroke-width="2.2" stroke-linecap="round" opacity="0.55" />
+
+              <!-- Soft 3D muzzle / cheeks -->
+              <ellipse cx="81" cy="74" rx="12" ry="9" fill="url(#furMuzzle)" />
+              <ellipse cx="99" cy="74" rx="12" ry="9" fill="url(#furMuzzle)" />
+
+              <!-- Sad eyebrows -->
+              <path d="M64 51L76 55" stroke="#8b6343" stroke-width="2" stroke-linecap="round" />
+              <path d="M116 51L104 55" stroke="#8b6343" stroke-width="2" stroke-linecap="round" />
+
+              <!-- Glossy 3D eyes -->
+              <g class="cat-eyes">
+                <circle cx="72" cy="61" r="6.8" fill="url(#catEye)" />
+                <circle cx="108" cy="61" r="6.8" fill="url(#catEye)" />
+                <!-- Specular catchlights -->
+                <circle cx="69.5" cy="58.5" r="2.3" fill="#ffffff" />
+                <circle cx="105.5" cy="58.5" r="2.3" fill="#ffffff" />
+                <circle cx="74" cy="63.5" r="1.1" fill="#ffffff" opacity="0.7" />
+                <circle cx="110" cy="63.5" r="1.1" fill="#ffffff" opacity="0.7" />
+              </g>
+
+              <!-- Animated 3D tears -->
+              <path
+                class="cat-tear cat-tear-left"
+                d="M68 67C68 67 64.5 73 64.5 75.8C64.5 77.8 66.1 79.4 68 79.4C69.9 79.4 71.5 77.8 71.5 75.8C71.5 73 68 67 68 67Z"
+                fill="url(#tearGrad)"
+              />
+              <path
+                class="cat-tear cat-tear-right"
+                d="M112 67C112 67 108.5 73 108.5 75.8C108.5 77.8 110.1 79.4 112 79.4C113.9 79.4 115.5 77.8 115.5 75.8C115.5 73 112 67 112 67Z"
+                fill="url(#tearGrad)"
+              />
+
+              <!-- 3D Pink Nose -->
+              <path d="M86 69.5C86 68.5 94 68.5 94 69.5L90 74Z" fill="#d9847c" />
+              <ellipse cx="89" cy="69.8" rx="1.6" ry="0.7" fill="#f7c6c1" opacity="0.8" />
+
+              <!-- Sad mouth -->
+              <path d="M84 78C86.5 75 93.5 75 96 78" stroke="#8b6343" stroke-width="1.6" stroke-linecap="round" />
+
+              <!-- Whiskers -->
+              <path d="M46 67L63 70M45 74L63 74" stroke="#a68162" stroke-width="1.2" stroke-linecap="round" opacity="0.7" />
+              <path d="M134 67L117 70M135 74L117 74" stroke="#a68162" stroke-width="1.2" stroke-linecap="round" opacity="0.7" />
+            </g>
+
+            <!-- 3D Heart at chest (intact until 50th No, then breaks) -->
             <g class="cat-heart-whole">
               <path
-                d="M60 101C60 101 47 92.5 47 84.5C47 80.5 50.2 77.5 54 77.5C56.6 77.5 58.8 78.9 60 81C61.2 78.9 63.4 77.5 66 77.5C69.8 77.5 73 80.5 73 84.5C73 92.5 60 101 60 101Z"
-                fill="#dc2626"
-                fill-opacity="0.18"
-                stroke="#dc2626"
-                stroke-width="1.5"
-                stroke-linejoin="round"
+                d="M90 132C90 132 76 122.5 76 113.5C76 109 79.5 105.8 83.8 105.8C86.6 105.8 88.8 107.3 90 109.6C91.2 107.3 93.4 105.8 96.2 105.8C100.5 105.8 104 109 104 113.5C104 122.5 90 132 90 132Z"
+                fill="url(#heart3d)"
               />
+              <ellipse cx="83" cy="111.5" rx="2.5" ry="1.4" transform="rotate(-25 83 111.5)" fill="#ffffff" opacity="0.45" />
             </g>
+
             <g class="cat-heart-broken">
               <path
                 class="heart-half-left"
-                d="M59 101C59 101 46 92.5 46 84.5C46 80.5 49.2 77.5 53 77.5C55.6 77.5 57.8 78.9 59 81L56.5 87L60 92L57.5 97L59 101Z"
-                fill="#dc2626"
-                fill-opacity="0.22"
-                stroke="#dc2626"
-                stroke-width="1.5"
-                stroke-linejoin="round"
+                d="M89 132C89 132 75 122.5 75 113.5C75 109 78.5 105.8 82.8 105.8C85.6 105.8 87.8 107.3 89 109.6L86.4 116L90 121.5L87.4 127L89 132Z"
+                fill="url(#heart3d)"
               />
               <path
                 class="heart-half-right"
-                d="M61 101L59.5 97L62 92L58.5 87L61 81C62.2 78.9 64.4 77.5 67 77.5C70.8 77.5 74 80.5 74 84.5C74 92.5 61 101 61 101Z"
-                fill="#dc2626"
-                fill-opacity="0.22"
-                stroke="#dc2626"
-                stroke-width="1.5"
-                stroke-linejoin="round"
+                d="M91 132L89.4 127L92 121.5L88.4 116L91 109.6C92.2 107.3 94.4 105.8 97.2 105.8C101.5 105.8 105 109 105 113.5C105 122.5 91 132 91 132Z"
+                fill="url(#heart3d)"
               />
             </g>
           </svg>
