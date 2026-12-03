@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pond Invitation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Instrument+Serif&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="page">
+    <section class="card" aria-live="polite">
+      <!-- View 1: Invitation Question -->
+      <div id="ask-view" class="view view--active">
+        <div class="pond-sketch" aria-hidden="true">
+          <svg viewBox="0 0 240 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Water ripples -->
+            <ellipse class="pond-ripple-outer" cx="120" cy="56" rx="86" ry="18" stroke="currentColor" stroke-opacity="0.16" stroke-width="1.25" />
+            <ellipse class="pond-ripple-inner" cx="120" cy="56" rx="54" ry="10" stroke="currentColor" stroke-opacity="0.24" stroke-width="1.25" />
+            <!-- Lily pad -->
+            <path
+              class="pond-lily"
+              d="M96 52C96 46.5 104 42 114 42C123 42 130 46 131 51.5L114 52L126 57.5C122.5 60 118.5 61 114 61C104 61 96 57 96 52Z"
+              fill="#2f6b4f"
+              fill-opacity="0.16"
+              stroke="#2f6b4f"
+              stroke-width="1.25"
+              stroke-linejoin="round"
+            />
+            <!-- Reeds on left -->
+            <g class="pond-reeds-left">
+              <path d="M44 64C43 48 40 34 36 20" stroke="#7b7266" stroke-width="1.25" stroke-linecap="round" />
+              <path d="M52 66C53 50 56 36 61 24" stroke="#7b7266" stroke-width="1.25" stroke-linecap="round" />
+              <ellipse cx="36" cy="20" rx="2.5" ry="6" transform="rotate(-12 36 20)" fill="#7b7266" />
+            </g>
+            <!-- Reeds on right -->
+            <g class="pond-reeds-right">
+              <path d="M192 64C194 49 197 36 202 22" stroke="#7b7266" stroke-width="1.25" stroke-linecap="round" />
+              <path d="M184 66C184 53 181 42 177 32" stroke="#7b7266" stroke-width="1.25" stroke-linecap="round" />
+            </g>
+            <!-- Subtle drifting leaf -->
+            <path
+              class="pond-leaf"
+              d="M148 63C152 60 158 60 161 63C157 66 151 66 148 63Z"
+              fill="#2f6b4f"
+              fill-opacity="0.28"
+            />
+          </svg>
+        </div>
+
+        <h1 class="headline">Will you go to the pond with me?</h1>
+        <p class="subcopy">Just a quiet walk by the water, nothing complicated.</p>
+
+        <div class="actions">
+          <div class="yes-stack">
+            <button id="yes-btn" type="button" class="btn btn--primary btn--yes">
+              Yes
+            </button>
+            <p id="red-ink-prompt" class="red-ink" aria-live="assertive"></p>
+          </div>
+
+          <button id="no-btn" type="button" class="btn btn--secondary">
+            No
+          </button>
+        </div>
+      </div>
+
+      <!-- View 2: Book Your Date -->
+      <div id="book-view" class="view" hidden>
+        <div class="view-header">
+          <span class="step-tag">Date booking</span>
+          <h1 class="headline headline--compact">Book your date</h1>
+          <p class="subcopy">Pick a day that works for you and I will get the note.</p>
+        </div>
+
+        <form id="booking-form" class="booking-form" novalidate>
+          <!-- Custom Calendar -->
+          <div class="calendar" role="group" aria-label="Choose a date">
+            <div class="calendar-bar">
+              <button id="prev-month" type="button" class="icon-btn" aria-label="Previous month">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+              <span id="month-label" class="month-label"></span>
+              <button id="next-month" type="button" class="icon-btn" aria-label="Next month">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="calendar-weekdays" aria-hidden="true">
+              <span>Sun</span>
+              <span>Mon</span>
+              <span>Tue</span>
+              <span>Wed</span>
+              <span>Thu</span>
+              <span>Fri</span>
+              <span>Sat</span>
+            </div>
+
+            <div id="calendar-days" class="calendar-days"></div>
+          </div>
+
+          <!-- Selected date summary -->
+          <div class="selected-readout">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="18" height="18" x="3" y="4" rx="2" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+            <span id="selected-date-text">No date selected yet</span>
+          </div>
+
+          <!-- Optional time of day -->
+          <div class="field-group">
+            <label class="field-label">Time of day</label>
+            <div class="time-pills" role="radiogroup" aria-label="Time of day">
+              <button type="button" class="pill pill--active" data-time="Morning">Morning</button>
+              <button type="button" class="pill" data-time="Afternoon">Afternoon</button>
+              <button type="button" class="pill" data-time="Golden hour">Golden hour</button>
+            </div>
+          </div>
+
+          <!-- Optional note -->
+          <div class="field-group">
+            <label for="guest-note" class="field-label">Note (optional)</label>
+            <input
+              id="guest-note"
+              name="note"
+              type="text"
+              class="input"
+              placeholder="Bring snacks, meet at the bench..."
+            />
+          </div>
+
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+
+          <div class="form-actions">
+            <button id="submit-btn" type="submit" class="btn btn--primary btn--full">
+              Confirm and send date
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- View 3: Confirmation -->
+      <div id="done-view" class="view" hidden>
+        <div class="done-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        </div>
+
+        <h1 class="headline headline--compact">Date booked</h1>
+        <p id="done-summary" class="subcopy"></p>
+
+        <div id="done-meta" class="done-meta"></div>
+
+        <div id="setup-notice" class="setup-notice" hidden>
+          <p class="setup-notice-title">Email delivery is in local preview mode</p>
+          <p class="setup-notice-body">
+            Set <code>ownerEmail</code> in <code>script.js</code> to receive bookings directly in your inbox, or open your mail app below to send this one now.
+          </p>
+          <a id="mailto-fallback" href="#" class="btn btn--secondary btn--sm">Open in mail app</a>
+        </div>
+
+        <button id="reset-btn" type="button" class="btn btn--ghost">
+          Pick another date
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
