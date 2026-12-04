@@ -76,8 +76,7 @@ const doneView = document.getElementById("done-view");
 const yesBtn = document.getElementById("yes-btn");
 const noBtn = document.getElementById("no-btn");
 const redInkPrompt = document.getElementById("red-ink-prompt");
-const catStage = document.getElementById("cat-stage");
-const mockPrompt = document.getElementById("mock-prompt");
+const kaomojiMood = document.getElementById("kaomoji-mood");
 
 const monthLabel = document.getElementById("month-label");
 const calendarDays = document.getElementById("calendar-days");
@@ -220,25 +219,48 @@ const MOCK_PROMPTS = [
   "That white fur is soaked in tears.",
 ];
 
+const KAOMOJI_REACTIONS = [
+  ":(",
+  "(˘･_･˘)",
+  "(｡•́︿•̀｡)",
+  "(╯︵╰,)",
+  "(っ- ‸ – ς)",
+  "(ಥ﹏ಥ)",
+  "(T_T)",
+  "(；′⌒`)",
+  "(︶^︶)",
+  "(╥﹏╥)",
+  "(｡╯︵╰｡)",
+  "(´･_･`)",
+  "(⊙_⊙;)",
+  "(・_・;)",
+  "(✖╭╮✖)",
+];
+
+function updateKaomoji(count) {
+  if (!kaomojiMood) return;
+  if (count >= MAX_NO_CLICKS) {
+    kaomojiMood.textContent = "(╥﹏╥)";
+  } else {
+    kaomojiMood.textContent = KAOMOJI_REACTIONS[(count - 1) % KAOMOJI_REACTIONS.length];
+  }
+  kaomojiMood.classList.remove("kaomoji-mood--pop");
+  void kaomojiMood.offsetWidth;
+  kaomojiMood.classList.add("kaomoji-mood--pop");
+}
+
 noBtn.addEventListener("click", () => {
   if (noCount >= MAX_NO_CLICKS) return;
   noCount += 1;
 
-  // Reveal the 3D cats stage
-  catStage.hidden = false;
-
   const whiteText = getNoPrompt(noCount);
   const isFinal = noCount >= MAX_NO_CLICKS;
-  const mockText = isFinal
-    ? "Okay... even I feel a tiny bit bad now."
-    : MOCK_PROMPTS[(noCount - 1) % MOCK_PROMPTS.length];
 
-  if (window.pondCats3D) {
-    window.pondCats3D.onReject(noCount, whiteText, mockText, isFinal);
-  } else {
-    redInkPrompt.textContent = whiteText;
-    if (mockPrompt) mockPrompt.textContent = mockText;
-  }
+  updateKaomoji(noCount);
+  redInkPrompt.textContent = isFinal ? `${whiteText} (╥﹏╥)` : whiteText;
+  redInkPrompt.classList.remove("red-ink--animate");
+  void redInkPrompt.offsetWidth;
+  redInkPrompt.classList.add("red-ink--animate");
 
   // Animate Yes & No buttons
   yesBtn.classList.add("btn--yes-alive");
@@ -262,9 +284,7 @@ noBtn.addEventListener("click", () => {
 });
 
 yesBtn.addEventListener("click", () => {
-  if (window.pondCats3D) {
-    window.pondCats3D.onAccept();
-  }
+  if (kaomojiMood) kaomojiMood.textContent = "(●'◡'●) :)";
   noBtn.hidden = true;
   askView.hidden = true;
   askView.classList.remove("view--active");

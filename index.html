@@ -11,13 +11,6 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com/three@0.165.0/build/three.module.js"
-      }
-    }
-  </script>
 </head>
 <body>
   <canvas id="water-canvas" class="water-canvas" aria-hidden="true"></canvas>
@@ -72,24 +65,15 @@
         <h1 class="headline">Will you go to the pond with me?</h1>
         <p class="subcopy">Just a quiet walk by the water, nothing complicated.</p>
 
-        <!-- 3D Three.js White & Black Cats stage (appears when No is tapped) -->
-        <div id="cat-stage" class="cat-stage" hidden>
-          <div class="cat-bubbles-row">
-            <div id="sad-bubble" class="speech-bubble speech-bubble--sad">
-              <p id="red-ink-prompt" class="red-ink" aria-live="assertive"></p>
-            </div>
-            <div id="mock-bubble" class="speech-bubble speech-bubble--mock">
-              <p id="mock-prompt" class="mock-ink"></p>
-            </div>
-          </div>
-
-          <div id="cats-3d-host" class="cats-3d-host" aria-hidden="true"></div>
-        </div>
+        <p id="kaomoji-mood" class="kaomoji-mood" aria-hidden="true">(●'◡'●)</p>
 
         <div class="actions">
-          <button id="yes-btn" type="button" class="btn btn--primary btn--yes">
-            <span class="btn-label">Yes</span>
-          </button>
+          <div class="yes-stack">
+            <button id="yes-btn" type="button" class="btn btn--primary btn--yes">
+              <span class="btn-label">Yes</span>
+            </button>
+            <p id="red-ink-prompt" class="red-ink" aria-live="assertive"></p>
+          </div>
 
           <button id="no-btn" type="button" class="btn btn--secondary">
             <span class="btn-label">No</span>
@@ -215,7 +199,6 @@
     </section>
   </main>
 
-  <script type="module" src="cats-3d.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
