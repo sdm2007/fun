@@ -1,35 +1,26 @@
-// ============================================================================
-// Configuration: replace with your own email address to receive date bookings.
-// Powered by FormSubmit.co (no backend required; first submission sends a
-// one-time activation link to your inbox).
-// ============================================================================
-const CONFIG = {
-  ownerEmail: "dishasaini2609@gmail.com",
-  subject: "New pond walk plan",
-};
-
 const MAX_NO_CLICKS = 50;
 
 const NO_PROMPTS = [
   "Are you sure?",
   "Think again.",
   "Really, think again.",
-  "Look at the pond, it is calm today.",
+  "You literally said you wanted to visit there.",
   "Are you completely sure about that?",
   "Give it a second thought.",
-  "The ducks are already waiting.",
+  "The crocodiles are already waiting.",
   "Still no? Look at the yes button.",
   "That no button is running out of room.",
   "You know you want to go.",
+  "I know you want to go.",
   "Just one quiet walk by the water.",
   "Why are you chasing the no button?",
   "Yes is getting harder to miss.",
   "The lily pads look great right now.",
   "Even the reeds are swaying for you.",
   "No is not the answer you meant.",
-  "Take another look at that green button.",
-  "I brought extra snacks for the walk.",
-  "Well, maybe oats for the ducks too.",
+  "Take another look at that blue button.",
+  "Okay, I will buy extra snacks too.",
+  "We can go see the crocodiles up close.",
   "You are testing how big yes can get.",
   "The bench by the water is still free.",
   "Golden hour is going to be nice.",
@@ -38,28 +29,27 @@ const NO_PROMPTS = [
   "Just one click on yes and we are set.",
   "The water ripples are getting impatient.",
   "This red ink is starting to worry.",
-  "Even the cat is getting sad now.",
-  "Look at the cat, how can you say no?",
-  "Halfway through all my reasons to go.",
+  "You told me you wanted to go to this pond.",
+  "That is literally why I am asking you.",
   "Still holding out? Yes is right there.",
   "We will only stay as long as you want.",
   "Fresh air by the pond fixes everything.",
-  "The cat is literally crying.",
-  "Please reconsider before no runs out.",
+  "The crocodiles are sunbathing right now.",
+  "Please reconsider.",
   "You are really making me work for this.",
-  "Ten-ish tries left before I give up.",
   "The blue button is practically a billboard now.",
   "Are you just clicking no for fun?",
   "Okay, that one actually hurt a little.",
   "My optimism is hanging by a thread.",
-  "Only a few no taps left.",
   "Seriously, just tap yes.",
-  "The cat's little heart is trembling.",
-  "Five more and I am out of words.",
-  "Four more. Still time to switch to yes.",
-  "Three more. Think of the pond.",
-  "Two more. Please?",
-  "Last no left. Are you really doing this?",
+  "Don't leave the crocodiles waiting.",
+  "Still time to switch to yes.",
+  "Think of the pond walk.",
+  "Okay, I admire the commitment.",
+  "Even the water is judging that no click.",
+  "I am still not giving up on this walk.",
+  "Please?",
+  "Are you really doing this?",
   "You are breaking my heart, but it's okay.",
 ];
 
@@ -77,6 +67,9 @@ const yesBtn = document.getElementById("yes-btn");
 const noBtn = document.getElementById("no-btn");
 const redInkPrompt = document.getElementById("red-ink-prompt");
 const kaomojiMood = document.getElementById("kaomoji-mood");
+const glassShatter = document.getElementById("glass-shatter");
+const yesModal = document.getElementById("yes-modal");
+const yesModalClose = document.getElementById("yes-modal-close");
 
 const monthLabel = document.getElementById("month-label");
 const calendarDays = document.getElementById("calendar-days");
@@ -86,19 +79,11 @@ const selectedDateText = document.getElementById("selected-date-text");
 
 const timePills = document.querySelectorAll(".pill[data-time]");
 const bookingForm = document.getElementById("booking-form");
-const guestNoteInput = document.getElementById("guest-note");
 const formError = document.getElementById("form-error");
 const submitBtn = document.getElementById("submit-btn");
 
 const doneSummary = document.getElementById("done-summary");
 const doneMeta = document.getElementById("done-meta");
-const setupNotice = document.getElementById("setup-notice");
-const mailtoFallback = document.getElementById("mailto-fallback");
-const backupSubject = document.getElementById("backup-subject");
-const backupDay = document.getElementById("backup-day");
-const backupTime = document.getElementById("backup-time");
-const backupNote = document.getElementById("backup-note");
-const backupNocount = document.getElementById("backup-nocount");
 const resetBtn = document.getElementById("reset-btn");
 const waterCanvas = document.getElementById("water-canvas");
 const stoneBtn = document.getElementById("stone-btn");
@@ -229,21 +214,53 @@ const KAOMOJI_REACTIONS = [
   "(T_T)",
   "(；′⌒`)",
   "(︶^︶)",
-  "(╥﹏╥)",
   "(｡╯︵╰｡)",
   "(´･_･`)",
   "(⊙_⊙;)",
   "(・_・;)",
   "(✖╭╮✖)",
+  "(´；ω；`)",
+  "(ノ_<。)",
+  "(｡•́ - •̀｡)",
+  "(｡•́_•̀｡)",
+  "(っ˘̩╭╮˘̩)っ",
+  "(´-﹏-`；)",
+  "(｡T ω T｡)",
+  "(╥_╥)",
+  "(ಥ_ಥ)",
+  "(︶︹︺)",
+  "( ；∀；)",
+  "(´；д；`)",
+  "(p_-)",
+  "(o;TωT)o",
+  "(｡ŏ﹏ŏ)",
+  "(・へ・)",
+  "(˘̩╭╮˘̩)",
+  "( ﾟДﾟ)b",
+  "(｡•́︿•̀｡)ﾉ",
+  "(-_-;)",
+  "(´･ω･`)",
+  "(ó﹏ò｡)",
+  "(っ´ω`)ﾉ(╥ω╥)",
+  "(╯_╰)",
+  "(μ_μ)",
+  "(｡•́ - •̀｡)...",
+  "(；ω；｀)",
+  "(ಥ⌣ಥ)",
+  "( ；´Д｀)",
+  "(´・ω・｀)",
+  "(ノ_・。)",
+  "(｡•́︿•̀｡) ?",
+  "(っ- ‸ - ς)",
+  "(T⌓T)",
+  "(ಥ﹏ಥ) ...",
+  "(╥﹏╥)",
 ];
 
 function updateKaomoji(count) {
   if (!kaomojiMood) return;
-  if (count >= MAX_NO_CLICKS) {
-    kaomojiMood.textContent = "(╥﹏╥)";
-  } else {
-    kaomojiMood.textContent = KAOMOJI_REACTIONS[(count - 1) % KAOMOJI_REACTIONS.length];
-  }
+  const index = Math.min(count, MAX_NO_CLICKS) - 1;
+  kaomojiMood.textContent = KAOMOJI_REACTIONS[index];
   kaomojiMood.classList.remove("kaomoji-mood--pop");
   void kaomojiMood.offsetWidth;
   kaomojiMood.classList.add("kaomoji-mood--pop");
@@ -276,6 +293,15 @@ noBtn.addEventListener("click", () => {
 
   if (isFinal) {
     noBtn.hidden = true;
+    if (glassShatter) {
+      glassShatter.hidden = false;
+    }
+    const cardEl = document.querySelector(".card");
+    if (cardEl) {
+      cardEl.classList.remove("screen-shatter-shake");
+      void cardEl.offsetWidth;
+      cardEl.classList.add("screen-shatter-shake");
+    }
     return;
   }
 
@@ -285,13 +311,30 @@ noBtn.addEventListener("click", () => {
 
 yesBtn.addEventListener("click", () => {
   if (kaomojiMood) kaomojiMood.textContent = "(●'◡'●) :)";
+  if (glassShatter) glassShatter.hidden = true;
   noBtn.hidden = true;
-  askView.hidden = true;
-  askView.classList.remove("view--active");
-  bookView.hidden = false;
-  bookView.classList.add("view--active");
-  renderCalendar();
+
+  if (yesModal) {
+    yesModal.hidden = false;
+  } else {
+    askView.hidden = true;
+    askView.classList.remove("view--active");
+    bookView.hidden = false;
+    bookView.classList.add("view--active");
+    renderCalendar();
+  }
 });
+
+if (yesModalClose) {
+  yesModalClose.addEventListener("click", () => {
+    yesModal.hidden = true;
+    askView.hidden = true;
+    askView.classList.remove("view--active");
+    bookView.hidden = false;
+    bookView.classList.add("view--active");
+    renderCalendar();
+  });
+}
 
 // ----------------------------------------------------------------------------
 // Step 2: Calendar & date booking
@@ -390,45 +433,19 @@ timePills.forEach((pill) => {
 });
 
 // ----------------------------------------------------------------------------
-// Step 3: Send email with chosen date
+// Step 3: Local confirmation (no email needed; she will call!)
 // ----------------------------------------------------------------------------
-function isEmailConfigured() {
-  return (
-    CONFIG.ownerEmail &&
-    CONFIG.ownerEmail !== "your-email@example.com" &&
-    CONFIG.ownerEmail.includes("@")
-  );
-}
-
-function buildMailtoHref(payload) {
-  const recipient = isEmailConfigured() ? CONFIG.ownerEmail : "";
-  const bodyLines = [
-    `Chosen day: ${payload.dateReadable} (${payload.dateISO})`,
-    `Time of day: ${payload.time}`,
-    `Note: ${payload.note || "None"}`,
-    `No taps before saying yes: ${payload.noCount}`,
-  ];
-  const params = new URLSearchParams({
-    subject: CONFIG.subject,
-    body: bodyLines.join("\n"),
-  });
-  return `mailto:${recipient}?${params.toString()}`;
-}
-
-function showConfirmation(payload, emailSentLive) {
+function showConfirmation(payload) {
   bookView.hidden = true;
   bookView.classList.remove("view--active");
   doneView.hidden = false;
   doneView.classList.add("view--active");
 
-  doneSummary.textContent = emailSentLive
-    ? "Your chosen day has been sent to my inbox."
-    : "Your chosen day is ready below.";
+  doneSummary.textContent = "Now call me to tell me when to go.";
 
   const rows = [
     ["Day", payload.dateReadable],
     ["Time", payload.time],
-    ["Note", payload.note || "None"],
   ];
 
   doneMeta.innerHTML = "";
@@ -448,21 +465,9 @@ function showConfirmation(payload, emailSentLive) {
     row.appendChild(valueEl);
     doneMeta.appendChild(row);
   });
-
-  if (!emailSentLive) {
-    setupNotice.hidden = false;
-    mailtoFallback.href = buildMailtoHref(payload);
-    backupSubject.value = `${CONFIG.subject}: ${payload.dateReadable}`;
-    backupDay.value = `${payload.dateReadable} (${payload.dateISO})`;
-    backupTime.value = payload.time;
-    backupNote.value = payload.note || "None";
-    backupNocount.value = String(payload.noCount);
-  } else {
-    setupNotice.hidden = true;
-  }
 }
 
-bookingForm.addEventListener("submit", async (event) => {
+bookingForm.addEventListener("submit", (event) => {
   event.preventDefault();
 
   if (!selectedDate) {
@@ -472,87 +477,11 @@ bookingForm.addEventListener("submit", async (event) => {
   }
 
   formError.hidden = true;
-  submitBtn.disabled = true;
-  submitBtn.textContent = "Sending...";
 
-  const payload = {
-    dateISO: formatDateISO(selectedDate),
+  showConfirmation({
     dateReadable: formatDateReadable(selectedDate),
     time: selectedTime,
-    note: guestNoteInput.value.trim(),
-    noCount,
-  };
-
-  if (!isEmailConfigured() || window.location.protocol === "file:") {
-    submitBtn.disabled = false;
-    submitBtn.textContent = "Confirm and send";
-    showConfirmation(payload, false);
-    if (window.location.protocol === "file:") {
-      setupNotice.querySelector(".setup-notice-title").textContent =
-        "Opened as a local file (file://)";
-      setupNotice.querySelector(".setup-notice-body").textContent =
-        "Background email delivery requires running on a web server (http/https). Use the backup form or your mail app below.";
-    }
-    return;
-  }
-
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 15000);
-
-  try {
-    const formData = new FormData();
-    formData.append("_subject", `${CONFIG.subject}: ${payload.dateReadable}`);
-    formData.append("_captcha", "false");
-    formData.append("day", payload.dateReadable);
-    formData.append("day_iso", payload.dateISO);
-    formData.append("time_of_day", payload.time);
-    formData.append("note", payload.note || "None");
-    formData.append("no_taps_before_yes", String(payload.noCount));
-
-    const response = await fetch(
-      `https://formsubmit.co/ajax/${encodeURIComponent(CONFIG.ownerEmail)}`,
-      {
-        method: "POST",
-        signal: controller.signal,
-        headers: {
-          Accept: "application/json",
-        },
-        body: formData,
-      }
-    );
-
-    const data = await response.json().catch(() => null);
-    if (!response.ok || (data && (data.success === "false" || data.success === false))) {
-      const serverMsg = data && data.message ? data.message : "Email request failed";
-      throw new Error(serverMsg);
-    }
-
-    showConfirmation(payload, true);
-  } catch (err) {
-    // Fallback to backup form + mailto with an accurate status message
-    showConfirmation(payload, false);
-    const msg = err && err.message ? err.message : "";
-    if (msg.toLowerCase().includes("activat")) {
-      setupNotice.querySelector(".setup-notice-title").textContent =
-        "One-time email activation required";
-      setupNotice.querySelector(".setup-notice-body").textContent =
-        `FormSubmit sent an activation link to ${CONFIG.ownerEmail}. Check your inbox (and spam folder), click Activate, or use the backup form below.`;
-    } else if (err && err.name === "AbortError") {
-      setupNotice.querySelector(".setup-notice-title").textContent =
-        "Email service took too long to respond";
-      setupNotice.querySelector(".setup-notice-body").textContent =
-        "Use the backup form or your mail app below to send this right away.";
-    } else {
-      setupNotice.querySelector(".setup-notice-title").textContent =
-        "Could not reach background email service";
-      setupNotice.querySelector(".setup-notice-body").textContent =
-        "Use the backup form or your mail app below to send this right away.";
-    }
-  } finally {
-    clearTimeout(timeoutId);
-    submitBtn.disabled = false;
-    submitBtn.textContent = "Confirm and send";
-  }
+  });
 });
 
 resetBtn.addEventListener("click", () => {

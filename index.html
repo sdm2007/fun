@@ -15,6 +15,47 @@
 <body>
   <canvas id="water-canvas" class="water-canvas" aria-hidden="true"></canvas>
 
+  <!-- Shattered glass overlay (triggered on 50th No) -->
+  <div id="glass-shatter" class="glass-shatter" hidden aria-hidden="true">
+    <svg class="glass-shatter-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" fill="none">
+      <g stroke="rgba(255, 255, 255, 0.85)" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Radiating main cracks from center -->
+        <path d="M500 500 L420 390 L310 280 L190 120 L70 10" stroke-width="3" />
+        <path d="M500 500 L560 370 L640 240 L780 90 L930 0" stroke-width="2.8" />
+        <path d="M500 500 L650 470 L810 430 L990 380" stroke-width="3" />
+        <path d="M500 500 L630 610 L760 740 L940 960" stroke-width="2.8" />
+        <path d="M500 500 L480 660 L440 820 L390 990" stroke-width="3" />
+        <path d="M500 500 L350 580 L210 690 L40 880" stroke-width="2.8" />
+        <path d="M500 500 L330 470 L170 420 L10 340" stroke-width="2.5" />
+        <path d="M500 500 L510 330 L520 170 L500 10" stroke-width="2.4" />
+
+        <!-- Cross-fracture rings -->
+        <path d="M420 390 L560 370 L650 470 L630 610 L480 660 L350 580 L330 470 Z" stroke-width="2" stroke-opacity="0.7" />
+        <path d="M310 280 L515 240 L640 240 L810 430 L760 740 L440 820 L210 690 L170 420 Z" stroke-width="1.6" stroke-opacity="0.55" />
+        <path d="M450 430 L535 425 L575 495 L545 570 L460 565 L425 495 Z" stroke-width="2.2" stroke-opacity="0.85" />
+
+        <!-- Fine splinter branches -->
+        <path d="M420 390 L380 430 M310 280 L240 310 M640 240 L720 260 M650 470 L710 530 M630 610 L570 690 M350 580 L300 540" stroke-width="1.4" stroke-opacity="0.65" />
+      </g>
+    </svg>
+    <div class="kidnap-banner">
+      <p class="kidnap-kaomoji">(ง •̀_•́)ง</p>
+      <p class="kidnap-text">Okay, no worries. I am kidnapping you.</p>
+    </div>
+  </div>
+
+  <!-- Hurray popup modal (triggered when Yes is clicked) -->
+  <div id="yes-modal" class="yes-modal" hidden role="dialog" aria-modal="true" aria-labelledby="yes-modal-title">
+    <div class="yes-modal-card">
+      <div class="yes-modal-kaomoji" aria-hidden="true">(●'◡'●)</div>
+      <h2 id="yes-modal-title" class="headline headline--compact">Hurray</h2>
+      <p class="yes-modal-body">Now call me to tell me when to go.</p>
+      <button id="yes-modal-close" type="button" class="btn btn--primary btn--full">
+        Got it
+      </button>
+    </div>
+  </div>
+
   <button id="stone-btn" type="button" class="stone-btn">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M5 15c-1.5-2.5-.5-6 2.5-7.5C10.5 6 15 6.5 18 9c2.5 2 2.5 5.5.5 7.5-2 2-6 2.5-9.5 1.5-2-.6-3.2-1.6-4-3Z" />
@@ -86,7 +127,7 @@
         <div class="view-header">
           <span class="step-tag">Pond walk</span>
           <h1 class="headline headline--compact">Pick a day to go</h1>
-          <p class="subcopy">Choose a day that works for you and I will get the note.</p>
+          <p class="subcopy">Choose a day and call me to tell me when to go.</p>
         </div>
 
         <form id="booking-form" class="booking-form" novalidate>
@@ -138,23 +179,11 @@
             </div>
           </div>
 
-          <!-- Optional note -->
-          <div class="field-group">
-            <label for="guest-note" class="field-label">Note (optional)</label>
-            <input
-              id="guest-note"
-              name="note"
-              type="text"
-              class="input"
-              placeholder="Bring snacks, meet at the bench..."
-            />
-          </div>
-
           <p id="form-error" class="form-error" role="alert" hidden></p>
 
           <div class="form-actions">
             <button id="submit-btn" type="submit" class="btn btn--primary btn--full">
-              Confirm and send
+              Lock in day
             </button>
           </div>
         </form>
@@ -168,29 +197,10 @@
           </svg>
         </div>
 
-        <h1 class="headline headline--compact">All set</h1>
-        <p id="done-summary" class="subcopy"></p>
+        <h1 class="headline headline--compact">Hurray</h1>
+        <p id="done-summary" class="subcopy">Now call me to tell me when to go.</p>
 
         <div id="done-meta" class="done-meta"></div>
-
-        <div id="setup-notice" class="setup-notice" hidden>
-          <p class="setup-notice-title">Email delivery needs one more step</p>
-          <p class="setup-notice-body">
-            Use the backup form or your mail app below to send this right away.
-          </p>
-          <div class="setup-notice-actions">
-            <form id="backup-form" action="https://formsubmit.co/dishasaini2609@gmail.com" method="POST" target="_blank">
-              <input type="hidden" name="_subject" id="backup-subject" />
-              <input type="hidden" name="_captcha" value="false" />
-              <input type="hidden" name="day" id="backup-day" />
-              <input type="hidden" name="time_of_day" id="backup-time" />
-              <input type="hidden" name="note" id="backup-note" />
-              <input type="hidden" name="no_taps" id="backup-nocount" />
-              <button type="submit" class="btn btn--primary btn--sm">Send via backup form</button>
-            </form>
-            <a id="mailto-fallback" href="#" class="btn btn--secondary btn--sm">Open in mail app</a>
-          </div>
-        </div>
 
         <button id="reset-btn" type="button" class="btn btn--ghost">
           Pick another day

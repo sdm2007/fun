@@ -72,11 +72,20 @@ body {
   position: relative;
   width: 100%;
   max-width: 500px;
-  background-color: var(--card);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-card);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.64) 0%,
+    rgba(244, 249, 253, 0.48) 100%
+  );
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  border-radius: 22px;
   padding: 32px;
-  box-shadow: 0 12px 32px rgba(24, 42, 33, 0.1);
+  box-shadow:
+    0 20px 48px rgba(20, 44, 66, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.24);
 }
 
 .stone-btn {
@@ -90,14 +99,18 @@ body {
   height: 40px;
   padding: 0 16px;
   border-radius: 999px;
-  border: 1px solid var(--hairline-strong);
-  background-color: var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
   color: var(--text-primary);
   font-family: inherit;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(24, 42, 33, 0.12);
+  box-shadow:
+    0 8px 20px rgba(20, 44, 66, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
   transition:
     background-color 160ms var(--ease),
     border-color 160ms var(--ease),
@@ -268,7 +281,182 @@ body {
   animation: fadeRise 420ms var(--ease) 190ms both;
 }
 
-/* Kaomoji mood reaction */
+/* Shattered glass overlay (50th No) */
+.glass-shatter {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 28px;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(220, 236, 248, 0.28) 100%
+  );
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  animation: shatterIn 420ms var(--ease) both;
+}
+
+.glass-shatter[hidden] {
+  display: none;
+}
+
+.glass-shatter-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 6px rgba(30, 50, 70, 0.25));
+}
+
+.kidnap-banner {
+  position: relative;
+  z-index: 2;
+  padding: 14px 22px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 14px 34px rgba(20, 40, 60, 0.2);
+  text-align: center;
+  animation: popModal 420ms var(--ease) 120ms both;
+}
+
+.kidnap-kaomoji {
+  margin: 0 0 4px;
+  font-size: 22px;
+  color: var(--text-primary);
+}
+
+.kidnap-text {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--red-ink);
+}
+
+@keyframes shatterIn {
+  0% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-5px, 4px) scale(1);
+  }
+  50% {
+    transform: translate(5px, -3px);
+  }
+  75% {
+    transform: translate(-3px, 2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+.screen-shatter-shake {
+  animation: screenShake 380ms var(--ease);
+}
+
+@keyframes screenShake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-8px, 5px) rotate(-0.6deg);
+  }
+  45% {
+    transform: translate(7px, -4px) rotate(0.6deg);
+  }
+  70% {
+    transform: translate(-4px, 3px);
+  }
+}
+
+/* Hurray Yes popup modal */
+.yes-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: rgba(24, 44, 64, 0.28);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: fadeInOverlay 240ms var(--ease) both;
+}
+
+.yes-modal[hidden] {
+  display: none;
+}
+
+.yes-modal-card {
+  width: 100%;
+  max-width: 380px;
+  padding: 32px 28px;
+  border-radius: 22px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(244, 249, 253, 0.78) 100%
+  );
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 24px 56px rgba(20, 44, 66, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  text-align: center;
+  animation: popModal 380ms var(--ease) both;
+}
+
+.yes-modal-kaomoji {
+  font-size: 36px;
+  line-height: 1.2;
+  margin-bottom: 10px;
+  color: var(--accent);
+}
+
+.yes-modal-body {
+  margin: 10px 0 22px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+@keyframes fadeInOverlay {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes popModal {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
 .kaomoji-mood {
   margin: 18px 0 0;
   font-size: 28px;
@@ -1383,10 +1571,10 @@ body {
 
 /* Calendar */
 .calendar {
-  border: 1px solid var(--hairline);
-  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 14px;
   padding: 16px;
-  background-color: var(--bg);
+  background-color: rgba(255, 255, 255, 0.45);
 }
 
 .calendar-bar {
@@ -1483,7 +1671,8 @@ body {
   gap: 8px;
   padding: 10px 12px;
   border-radius: var(--radius-control);
-  background-color: var(--raised);
+  background-color: rgba(255, 255, 255, 0.46);
+  border: 1px solid rgba(255, 255, 255, 0.5);
   color: var(--text-secondary);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
