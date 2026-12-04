@@ -78,17 +78,9 @@ const noBtn = document.getElementById("no-btn");
 const redInkPrompt = document.getElementById("red-ink-prompt");
 const catStage = document.getElementById("cat-stage");
 const sadCat = document.getElementById("sad-cat");
-const catEarLeft = document.getElementById("cat-ear-left");
-const catEarRight = document.getElementById("cat-ear-right");
-const catBrowLeft = document.getElementById("cat-brow-left");
-const catBrowRight = document.getElementById("cat-brow-right");
-const catEyeLeft = document.getElementById("cat-eye-left");
-const catEyeRight = document.getElementById("cat-eye-right");
-const catGaze = document.getElementById("cat-gaze");
 const catTears = document.getElementById("cat-tears");
-const catMouth = document.getElementById("cat-mouth");
-const catBlushLeft = document.getElementById("cat-blush-left");
-const catBlushRight = document.getElementById("cat-blush-right");
+const mockCat = document.getElementById("mock-cat");
+const mockPrompt = document.getElementById("mock-prompt");
 
 const monthLabel = document.getElementById("month-label");
 const calendarDays = document.getElementById("calendar-days");
@@ -214,63 +206,59 @@ window.addEventListener("resize", () => {
   noBtn.style.transform = `translate3d(${noPos.x}px, ${noPos.y}px, 0)`;
 });
 
+const MOCK_PROMPTS = [
+  "Haha, she said no.",
+  "Rejected on the first try, buddy.",
+  "Look at him getting sadder.",
+  "Still no? That is embarrassing.",
+  "Aww, are you gonna cry?",
+  "She clearly prefers clicking no.",
+  "Even I could tell that was a no.",
+  "Keep begging, maybe it works.",
+  "He is literally trembling now.",
+  "Haha, look at those little tears.",
+  "You are losing to a tiny button.",
+  "Fifty nos incoming at this rate.",
+  "She is not even looking at yes.",
+  "Bro, just give up already.",
+  "That white fur is soaked in tears.",
+  "Haha, try blocking the button then.",
+];
+
+function updateMockCat(text) {
+  if (mockPrompt) {
+    mockPrompt.textContent = text;
+  }
+  if (mockCat) {
+    mockCat.classList.remove("mock-cat--laugh");
+    void mockCat.offsetWidth;
+    mockCat.classList.add("mock-cat--laugh");
+  }
+}
+
 function updateCatReaction(count) {
   const ratio = Math.min(1, count / MAX_NO_CLICKS);
 
-  // 1. Progressive ear droop on every tap
-  const earDroop = (ratio * 16).toFixed(1);
-  if (catEarLeft) catEarLeft.style.transform = `rotate(-${earDroop}deg)`;
-  if (catEarRight) catEarRight.style.transform = `rotate(${earDroop}deg)`;
-
-  // 2. Eyebrows tilt steeper & sadder with every tap
-  const browDrop = (ratio * 3.5).toFixed(2);
-  if (catBrowLeft) {
-    catBrowLeft.setAttribute("d", `M64 ${(52 - Number(browDrop) * 0.6).toFixed(1)}L76 ${(54 + Number(browDrop)).toFixed(1)}`);
-  }
-  if (catBrowRight) {
-    catBrowRight.setAttribute("d", `M116 ${(52 - Number(browDrop) * 0.6).toFixed(1)}L104 ${(54 + Number(browDrop)).toFixed(1)}`);
-  }
-
-  // 3. Eyes widen slightly with pleading shine
-  const eyeRadius = (6.6 + ratio * 1.1).toFixed(2);
-  if (catEyeLeft) catEyeLeft.setAttribute("r", eyeRadius);
-  if (catEyeRight) catEyeRight.setAttribute("r", eyeRadius);
-
-  // 4. Tears appear & grow with taps
+  // Tears appear and grow fuller with each tap
   if (catTears) {
-    catTears.style.opacity = count >= 2 ? String(Math.min(1, 0.25 + ratio * 0.9)) : "0";
+    catTears.style.opacity = count >= 2 ? String(Math.min(1, 0.3 + ratio * 0.85)) : "0";
+    catTears.style.transform = `scale(${(0.85 + ratio * 0.3).toFixed(2)})`;
   }
 
-  // 5. Cheek blush deepens as she gets more emotional
-  const blushOpacity = (ratio * 0.45).toFixed(2);
-  if (catBlushLeft) catBlushLeft.setAttribute("opacity", blushOpacity);
-  if (catBlushRight) catBlushRight.setAttribute("opacity", blushOpacity);
-
-  // 6. Mouth expression changes across stages + subtle per-tap tilt
-  if (catMouth) {
-    if (count <= 5) {
-      catMouth.setAttribute("d", "M85 77C87 76.2 93 76.2 95 77");
-    } else if (count <= 14) {
-      catMouth.setAttribute("d", "M84 78C86.5 75.5 93.5 75.5 96 78");
-    } else if (count <= 26) {
-      catMouth.setAttribute("d", "M83 79C85.5 74.5 94.5 74.5 97 79");
-    } else if (count <= 39) {
-      catMouth.setAttribute("d", "M82 79C85 75 88 78 90 76C92 78 95 75 98 79");
-    } else if (count < MAX_NO_CLICKS) {
-      catMouth.setAttribute("d", "M83 80C86 73.5 94 73.5 97 80");
-    } else {
-      catMouth.setAttribute("d", "M82 81C86 73 94 73 98 81");
-    }
+  // White cat gets visibly more slumped as rejections pile up
+  if (count >= 15) {
+    sadCat.classList.add("sad-cat--sad-slump");
   }
 
-  // 7. Quick blink + head nudge on every single tap
-  sadCat.classList.add("sad-cat--blink");
-  setTimeout(() => {
-    sadCat.classList.remove("sad-cat--blink");
-  }, 150);
+  // Mocking black cat laughs and teases on every tap
+  const mockText =
+    count >= MAX_NO_CLICKS
+      ? "Okay... even I feel a tiny bit bad now."
+      : MOCK_PROMPTS[(count - 1) % MOCK_PROMPTS.length];
+  updateMockCat(mockText);
 }
 
-// Natural pet idle blinking, cursor watching, and blocking No after 5 taps
+// Blocking No after 5 taps & drag-away resistance
 const DRAG_CRY_PROMPTS = [
   "Noo, don't push me away...",
   "Please don't drag me, just tap yes...",
@@ -285,28 +273,6 @@ let catOffset = { x: 0, y: 0 };
 let dragStartPointer = { x: 0, y: 0 };
 let dragStartOffset = { x: 0, y: 0 };
 let blockOffset = { x: 0, y: 0 };
-
-function scheduleNaturalBlink() {
-  const delay = 2600 + Math.random() * 2800;
-  setTimeout(() => {
-    if (!catStage.hidden && !askView.hidden) {
-      sadCat.classList.add("sad-cat--blink");
-      setTimeout(() => sadCat.classList.remove("sad-cat--blink"), 140);
-    }
-    scheduleNaturalBlink();
-  }, delay);
-}
-scheduleNaturalBlink();
-
-window.addEventListener("pointermove", (event) => {
-  if (!catGaze || catStage.hidden || askView.hidden) return;
-  const rect = sadCat.getBoundingClientRect();
-  const cx = rect.left + rect.width / 2;
-  const cy = rect.top + rect.height * 0.4;
-  const dx = Math.max(-2.2, Math.min(2.2, (event.clientX - cx) / 90));
-  const dy = Math.max(-1.8, Math.min(1.8, (event.clientY - cy) / 90));
-  catGaze.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
-});
 
 function returnCatHome() {
   isCatBlocking = false;
@@ -356,12 +322,10 @@ sadCat.addEventListener("pointerdown", (event) => {
   sadCat.setPointerCapture(event.pointerId);
   sadCat.classList.add("sad-cat--dragging", "sad-cat--resisting");
 
-  // Cry while resisting
+  // Cry while resisting, and black cat laughs
   const cryText = DRAG_CRY_PROMPTS[Math.floor(Math.random() * DRAG_CRY_PROMPTS.length)];
   redInkPrompt.textContent = cryText;
-  if (catMouth) {
-    catMouth.setAttribute("d", "M82 80C85 74 88 78 90 75C92 78 95 74 98 80");
-  }
+  updateMockCat("Haha, look at her dragging you away.");
 });
 
 sadCat.addEventListener("pointermove", (event) => {
@@ -372,7 +336,7 @@ sadCat.addEventListener("pointermove", (event) => {
   const rawDx = (event.clientX - dragStartPointer.x) * resistance;
   const rawDy = (event.clientY - dragStartPointer.y) * resistance;
 
-  // Tilt slightly against the push direction as she digs her paws in
+  // Tilt slightly against the push direction as he digs his paws in
   const leanDeg = Math.max(-12, Math.min(12, -rawDx * 0.12));
 
   catOffset = {
@@ -399,8 +363,9 @@ function finishCatDrag(event) {
   );
 
   if (distFromNo >= 88) {
-    // Successfully dragged away: cat returns sadly to her spot, leaving No open
+    // Successfully dragged away: cat returns sadly to his spot, leaving No open
     redInkPrompt.textContent = "Okay... you pushed me aside.";
+    updateMockCat("Pushed right off the button, haha.");
     returnCatHome();
   } else {
     // Not dragged far enough: cat stubbornly snaps back onto the No button

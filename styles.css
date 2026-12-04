@@ -270,13 +270,13 @@ body {
   animation: fadeRise 420ms var(--ease) 190ms both;
 }
 
-/* Sad 3D cat + speech bubble */
+/* Sad white cat + mocking black cat stage */
 .cat-stage {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  gap: 12px;
-  margin-top: 14px;
+  gap: 16px;
+  margin-top: 16px;
   width: 100%;
   animation: fadeRise 380ms var(--ease) both;
 }
@@ -285,10 +285,20 @@ body {
   display: none;
 }
 
+.cat-actor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
 .sad-cat {
   position: relative;
   z-index: 60;
-  width: 132px;
+  width: 124px;
+  height: 124px;
   flex-shrink: 0;
   transition: transform 420ms var(--ease);
   will-change: transform;
@@ -296,69 +306,98 @@ body {
   -webkit-user-select: none;
 }
 
-.sad-cat--pouncing {
-  cursor: grab;
-  touch-action: none;
-  filter: drop-shadow(0 10px 18px rgba(24, 34, 46, 0.22));
+.mock-cat {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 280ms var(--ease);
 }
 
-.sad-cat--dragging {
-  cursor: grabbing;
-  transition: none;
-  filter: drop-shadow(0 14px 24px rgba(24, 34, 46, 0.28));
+.mock-cat--laugh {
+  animation: mockLaugh 380ms var(--ease);
 }
 
-.sad-cat--resisting .cat-tear-left,
-.sad-cat--resisting .cat-tear-right {
-  animation-duration: 0.7s;
-}
-
-.sad-cat--resisting .cat-head {
-  animation: catStruggle 180ms ease-in-out infinite alternate;
-}
-
-@keyframes catStruggle {
-  from {
-    transform: translateX(-2px) rotate(-3deg);
+@keyframes mockLaugh {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
   }
-  to {
-    transform: translateX(2px) rotate(3deg);
+  30% {
+    transform: translateY(-6px) rotate(-4deg);
+  }
+  65% {
+    transform: translateY(-3px) rotate(4deg);
   }
 }
 
-.cat-gaze {
-  transition: transform 140ms ease-out;
-}
-
-.sad-cat svg {
+.cat-sprite {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.cat-sprite--white {
+  filter: drop-shadow(0 6px 12px rgba(30, 36, 44, 0.14));
+}
+
+.cat-sprite--black {
+  filter: drop-shadow(0 6px 10px rgba(30, 36, 44, 0.16));
+}
+
+.cat-tears-overlay,
+.cat-heart-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
   overflow: visible;
 }
 
 .speech-bubble {
   position: relative;
-  max-width: 210px;
-  padding: 10px 14px;
+  width: 100%;
+  max-width: 196px;
+  padding: 8px 12px;
   border-radius: 12px;
   background-color: var(--bg);
   border: 1px solid var(--hairline-strong);
   box-shadow: 0 4px 12px rgba(30, 36, 44, 0.06);
-  text-align: left;
+  text-align: center;
 }
 
 .speech-bubble::before {
   content: "";
   position: absolute;
-  left: -7px;
-  top: 50%;
-  width: 12px;
-  height: 12px;
+  left: 50%;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
   background-color: var(--bg);
-  border-left: 1px solid var(--hairline-strong);
+  border-right: 1px solid var(--hairline-strong);
   border-bottom: 1px solid var(--hairline-strong);
-  transform: translateY(-50%) rotate(45deg);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.speech-bubble--mock {
+  background-color: var(--raised);
+}
+
+.speech-bubble--mock::before {
+  background-color: var(--raised);
+}
+
+.mock-ink {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text-primary);
 }
 
 @keyframes catBreathe {
@@ -417,7 +456,40 @@ body {
   }
 }
 
-.cat-body {
+.sad-cat--pouncing {
+  cursor: grab;
+  touch-action: none;
+  filter: drop-shadow(0 10px 18px rgba(24, 34, 46, 0.22));
+}
+
+.sad-cat--dragging {
+  cursor: grabbing;
+  transition: none;
+  filter: drop-shadow(0 14px 24px rgba(24, 34, 46, 0.28));
+}
+
+.sad-cat--resisting .cat-tear-left,
+.sad-cat--resisting .cat-tear-right {
+  animation-duration: 0.7s;
+}
+
+.sad-cat--resisting {
+  animation: catStruggle 180ms ease-in-out infinite alternate;
+}
+
+@keyframes catStruggle {
+  from {
+    margin-left: -3px;
+  }
+  to {
+    margin-left: 3px;
+  }
+}
+
+.sad-cat--sad-slump .cat-sprite--white {
+  transform: scaleY(0.96) translateY(3px);
+  transition: transform 260ms var(--ease);
+}
   transform-box: fill-box;
   transform-origin: bottom center;
   animation: catBreathe 3.4s ease-in-out infinite;
