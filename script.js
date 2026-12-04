@@ -104,9 +104,8 @@ function clampNoPosition(x, y, width, height) {
 
 function moveNoButton() {
   const noRect = noBtn.getBoundingClientRect();
-  const yesRect = yesBtn.getBoundingClientRect();
   const cardEl = document.querySelector(".card");
-  const cardRect = cardEl ? cardEl.getBoundingClientRect() : yesRect;
+  const cardRect = cardEl ? cardEl.getBoundingClientRect() : yesBtn.getBoundingClientRect();
   const stoneRect = stoneBtn ? stoneBtn.getBoundingClientRect() : null;
 
   if (!noBtn.classList.contains("btn--no-floating")) {
@@ -116,83 +115,90 @@ function moveNoButton() {
     document.body.appendChild(noBtn);
     noBtn.classList.add("btn--no-floating");
     noBtn.style.transform = `translate3d(${noPos.x}px, ${noPos.y}px, 0)`;
-    // Force layout so the next transform transitions smoothly from the starting spot
     void noBtn.offsetWidth;
   }
 
   const bounds = clampNoPosition(noPos.x, noPos.y, noRect.width, noRect.height);
-  let nextX = bounds.x;
-  let nextY = bounds.y;
-  let foundSafeSpot = false;
+  const pad = 14;
 
-  // Try up to 60 random positions in open water outside the card (where text lives) & Throw stone button
-  for (let attempt = 0; attempt < 60; attempt += 1) {
-    const candidateX =
-      bounds.margin + Math.random() * Math.max(1, bounds.maxX - bounds.margin);
-    const candidateY =
-      bounds.margin + Math.random() * Math.max(1, bounds.maxY - bounds.margin);
-    const candidateRect = {
-      left: candidateX,
-      top: candidateY,
-      right: candidateX + noRect.width,
-      bottom: candidateY + noRect.height,
-    };
-
-    const hitsCard = rectsOverlap(candidateRect, cardRect, 14);
-    const hitsYes = rectsOverlap(candidateRect, yesRect, 14);
-    const hitsStone = stoneRect ? rectsOverlap(candidateRect, stoneRect, 12) : false;
-    const movedEnough =
-      Math.hypot(candidateX - noPos.x, candidateY - noPos.y) > 75 ||
-      bounds.maxX - bounds.margin < 90;
-
-    if (!hitsCard && !hitsYes && !hitsStone && movedEnough) {
-      nextX = candidateX;
-      nextY = candidateY;
-      foundSafeSpot = true;
-      break;
-    }
+  // Build all open water zones around the card so every spot on the water is equally reachable
+  const zones = [];
+  // Left of card
+  if (cardRect.left - pad - noRect.width >= bounds.margin) {
+    zones.push({
+      x1: bounds.margin,
+      x2: cardRect.left - pad - noRect.width,
+      y1: bounds.margin,
+      y2: bounds.maxY,
+    });
+  }
+  // Right of card
+  if (bounds.maxX >= cardRect.right + pad) {
+    zones.push({
+      x1: cardRect.right + pad,
+      x2: bounds.maxX,
+      y1: bounds.margin,
+      y2: bounds.maxY,
+    });
+  }
+  // Above card (full width)
+  if (cardRect.top - pad - noRect.height >= bounds.margin) {
+    zones.push({
+      x1: bounds.margin,
+      x2: bounds.maxX,
+      y1: bounds.margin,
+      y2: cardRect.top - pad - noRect.height,
+    });
+  }
+  // Below card (full width)
+  if (bounds.maxY >= cardRect.bottom + pad) {
+    zones.push({
+      x1: bounds.margin,
+      x2: bounds.maxX,
+      y1: cardRect.bottom + pad,
+      y2: bounds.maxY,
+    });
   }
 
-  // Deterministic fallback into the largest open band around the card (top, bottom, left, or right)
-  if (!foundSafeSpot) {
-    const bands = [];
-    if (cardRect.left - bounds.margin >= noRect.width + 14) {
-      bands.push({
-        x1: bounds.margin,
-        x2: cardRect.left - noRect.width - 14,
-        y1: bounds.margin,
-        y2: bounds.maxY,
-      });
-    }
-    if (bounds.maxX - (cardRect.right + 14) >= 1) {
-      bands.push({
-        x1: cardRect.right + 14,
-        x2: bounds.maxX,
-        y1: bounds.margin,
-        y2: bounds.maxY,
-      });
-    }
-    if (cardRect.top - bounds.margin >= noRect.height + 14) {
-      bands.push({
-        x1: bounds.margin,
-        x2: bounds.maxX,
-        y1: bounds.margin,
-        y2: cardRect.top - noRect.height - 14,
-      });
-    }
-    if (bounds.maxY - (cardRect.bottom + 14) >= 1) {
-      bands.push({
-        x1: bounds.margin,
-        x2: bounds.maxX,
-        y1: cardRect.bottom + 14,
-        y2: bounds.maxY,
-      });
-    }
+  let nextX = bounds.x;
+  let nextY = bounds.y;
 
-    if (bands.length > 0) {
-      const band = bands[Math.floor(Math.random() * bands.length)];
-      nextX = band.x1 + Math.random() * Math.max(0, band.x2 - band.x1);
-      nextY = band.y1 + Math.random() * Math.max(0, band.y2 - band.y1);
+  if (zones.length > 0) {
+    // Weight zones by area so wide/tall areas get proportional random coverage
+    const weighted = zones.map((z) => ({
+      ...z,
+      area: Math.max(1, (z.x2 - z.x1 + 20) * (z.y2 - z.y1 + 20)),
+    }));
+    const totalArea = weighted.reduce((sum, z) => sum + z.area, 0);
+
+    for (let attempt = 0; attempt < 30; attempt += 1) {
+      let pick = Math.random() * totalArea;
+      let chosen = weighted[0];
+      for (let i = 0; i < weighted.length; i += 1) {
+        pick -= weighted[i].area;
+        if (pick <= 0) {
+          chosen = weighted[i];
+          break;
+        }
+      }
+
+      const cx = chosen.x1 + Math.random() * Math.max(0, chosen.x2 - chosen.x1);
+      const cy = chosen.y1 + Math.random() * Math.max(0, chosen.y2 - chosen.y1);
+      const candidateRect = {
+        left: cx,
+        top: cy,
+        right: cx + noRect.width,
+        bottom: cy + noRect.height,
+      };
+
+      const hitsStone = stoneRect ? rectsOverlap(candidateRect, stoneRect, 12) : false;
+      const shiftedEnough = Math.hypot(cx - noPos.x, cy - noPos.y) > 110 || attempt === 29;
+
+      if (!hitsStone && shiftedEnough) {
+        nextX = cx;
+        nextY = cy;
+        break;
+      }
     }
   }
 
