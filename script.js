@@ -67,7 +67,6 @@ const redInkPrompt = document.getElementById("red-ink-prompt");
 const kaomojiMood = document.getElementById("kaomoji-mood");
 const glassShatter = document.getElementById("glass-shatter");
 const yesModal = document.getElementById("yes-modal");
-const yesModalClose = document.getElementById("yes-modal-close");
 
 const waterCanvas = document.getElementById("water-canvas");
 const stoneBtn = document.getElementById("stone-btn");
@@ -260,16 +259,18 @@ noBtn.addEventListener("click", () => {
   yesBtn.classList.add("btn--yes-alive");
   noBtn.classList.add("btn--no-nervous");
 
-  // Keep increasing the Yes button size smoothly on every No click
-  const fontSize = 15 + noCount * 4;
-  const padY = 10 + noCount * 2.5;
-  const padX = 22 + noCount * 6;
+  // Smaller, steady Yes growth across 50 Nos so it never shifts the screen
+  const fontSize = (15 + noCount * 0.7).toFixed(1);
+  const padY = (10 + noCount * 0.35).toFixed(1);
+  const padX = (22 + noCount * 1.1).toFixed(1);
 
   yesBtn.style.fontSize = `${fontSize}px`;
   yesBtn.style.padding = `${padY}px ${padX}px`;
 
   if (isFinal) {
     noBtn.hidden = true;
+    yesBtn.disabled = true;
+    yesBtn.classList.remove("btn--yes-alive");
     if (glassShatter) {
       glassShatter.hidden = false;
     }
@@ -296,12 +297,6 @@ yesBtn.addEventListener("click", () => {
     yesModal.hidden = false;
   }
 });
-
-if (yesModalClose) {
-  yesModalClose.addEventListener("click", () => {
-    yesModal.hidden = true;
-  });
-}
 
 // ----------------------------------------------------------------------------
 // Interactive Pond Water Background & Stone Skipping

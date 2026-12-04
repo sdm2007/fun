@@ -61,7 +61,8 @@ body {
 
 .page {
   position: relative;
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -286,7 +287,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: 80;
-  pointer-events: none;
+  pointer-events: auto;
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -428,7 +429,7 @@ body {
 }
 
 .yes-modal-body {
-  margin: 10px 0 22px;
+  margin: 10px 0 0;
   font-size: 16px;
   font-weight: 500;
   color: var(--text-primary);
