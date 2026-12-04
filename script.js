@@ -270,10 +270,21 @@ function updateCatReaction(count) {
   }, 150);
 }
 
-// Natural pet idle blinking & cursor watching
-let isCatPouncing = false;
-let lastPounceTime = 0;
-let pounceReturnTimer = null;
+// Natural pet idle blinking, cursor watching, and blocking No after 5 taps
+const DRAG_CRY_PROMPTS = [
+  "Noo, don't push me away...",
+  "Please don't drag me, just tap yes...",
+  "I am not moving, please...",
+  "Stop pushing me aside, I'm begging...",
+  "Nooo, leave the no button alone...",
+];
+
+let isCatBlocking = false;
+let isDraggingCat = false;
+let catOffset = { x: 0, y: 0 };
+let dragStartPointer = { x: 0, y: 0 };
+let dragStartOffset = { x: 0, y: 0 };
+let blockOffset = { x: 0, y: 0 };
 
 function scheduleNaturalBlink() {
   const delay = 2600 + Math.random() * 2800;
@@ -298,58 +309,109 @@ window.addEventListener("pointermove", (event) => {
 });
 
 function returnCatHome() {
-  if (!isCatPouncing) return;
-  clearTimeout(pounceReturnTimer);
-  isCatPouncing = false;
-  sadCat.classList.remove("sad-cat--pouncing");
+  isCatBlocking = false;
+  isDraggingCat = false;
+  catOffset = { x: 0, y: 0 };
+  sadCat.classList.remove("sad-cat--pouncing", "sad-cat--dragging", "sad-cat--resisting");
   sadCat.style.transform = "translate3d(0px, 0px, 0)";
 }
 
-function pounceOnNoButton() {
+function blockNoButton() {
   if (
-    isCatPouncing ||
     catStage.hidden ||
     askView.hidden ||
     noBtn.hidden ||
+    noCount < 5 ||
     noCount >= MAX_NO_CLICKS
   ) {
     return;
   }
 
-  const now = performance.now();
-  if (now - lastPounceTime < 2200) return;
-  lastPounceTime = now;
-
-  // Reset transform briefly to measure home position cleanly
+  // Measure home position cleanly before leaping onto No
   sadCat.style.transform = "translate3d(0px, 0px, 0)";
   const catRect = sadCat.getBoundingClientRect();
   const noRect = noBtn.getBoundingClientRect();
 
-  const dx = noRect.left + noRect.width / 2 - (catRect.left + catRect.width / 2);
-  const dy = noRect.top + noRect.height / 2 - (catRect.top + catRect.height * 0.65);
+  const dx = Math.round(noRect.left + noRect.width / 2 - (catRect.left + catRect.width / 2));
+  const dy = Math.round(noRect.top + noRect.height / 2 - (catRect.top + catRect.height * 0.65));
 
-  isCatPouncing = true;
+  isCatBlocking = true;
+  blockOffset = { x: dx, y: dy };
+  catOffset = { x: dx, y: dy };
   sadCat.classList.add("sad-cat--pouncing");
-  requestAnimationFrame(() => {
-    sadCat.style.transform = `translate3d(${Math.round(dx)}px, ${Math.round(dy)}px, 0) scale(0.92)`;
-  });
 
-  // Hop back after guarding the No button briefly
-  pounceReturnTimer = setTimeout(returnCatHome, 1150);
+  requestAnimationFrame(() => {
+    sadCat.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(0.95)`;
+  });
 }
 
-// If user hovers No after a couple taps, the cat leaps onto No to guard it
-noBtn.addEventListener("pointerenter", () => {
-  if (noCount >= 2 && noCount < MAX_NO_CLICKS && Math.random() < 0.72) {
-    pounceOnNoButton();
+// Dragging the blocking cat away (with resistance & crying)
+sadCat.addEventListener("pointerdown", (event) => {
+  if (!isCatBlocking || askView.hidden) return;
+  event.preventDefault();
+  isDraggingCat = true;
+  dragStartPointer = { x: event.clientX, y: event.clientY };
+  dragStartOffset = { ...catOffset };
+
+  sadCat.setPointerCapture(event.pointerId);
+  sadCat.classList.add("sad-cat--dragging", "sad-cat--resisting");
+
+  // Cry while resisting
+  const cryText = DRAG_CRY_PROMPTS[Math.floor(Math.random() * DRAG_CRY_PROMPTS.length)];
+  redInkPrompt.textContent = cryText;
+  if (catMouth) {
+    catMouth.setAttribute("d", "M82 80C85 74 88 78 90 75C92 78 95 74 98 80");
   }
 });
 
-// Tapping the guarding cat makes her hop back with a sad nudge
-sadCat.addEventListener("click", () => {
-  if (!isCatPouncing) return;
-  returnCatHome();
+sadCat.addEventListener("pointermove", (event) => {
+  if (!isDraggingCat) return;
+
+  // Resistance factor (0.58) so the cat feels heavy and resists being pushed aside
+  const resistance = 0.58;
+  const rawDx = (event.clientX - dragStartPointer.x) * resistance;
+  const rawDy = (event.clientY - dragStartPointer.y) * resistance;
+
+  // Tilt slightly against the push direction as she digs her paws in
+  const leanDeg = Math.max(-12, Math.min(12, -rawDx * 0.12));
+
+  catOffset = {
+    x: Math.round(dragStartOffset.x + rawDx),
+    y: Math.round(dragStartOffset.y + rawDy),
+  };
+
+  sadCat.style.transform = `translate3d(${catOffset.x}px, ${catOffset.y}px, 0) rotate(${leanDeg.toFixed(1)}deg) scale(0.95)`;
 });
+
+function finishCatDrag(event) {
+  if (!isDraggingCat) return;
+  isDraggingCat = false;
+  sadCat.classList.remove("sad-cat--dragging", "sad-cat--resisting");
+  if (sadCat.hasPointerCapture && sadCat.hasPointerCapture(event.pointerId)) {
+    sadCat.releasePointerCapture(event.pointerId);
+  }
+
+  const catRect = sadCat.getBoundingClientRect();
+  const noRect = noBtn.getBoundingClientRect();
+  const distFromNo = Math.hypot(
+    catRect.left + catRect.width / 2 - (noRect.left + noRect.width / 2),
+    catRect.top + catRect.height * 0.65 - (noRect.top + noRect.height / 2)
+  );
+
+  if (distFromNo >= 88) {
+    // Successfully dragged away: cat returns sadly to her spot, leaving No open
+    redInkPrompt.textContent = "Okay... you pushed me aside.";
+    returnCatHome();
+  } else {
+    // Not dragged far enough: cat stubbornly snaps back onto the No button
+    catOffset = { ...blockOffset };
+    sadCat.style.transform = `translate3d(${blockOffset.x}px, ${blockOffset.y}px, 0) scale(0.95)`;
+    redInkPrompt.textContent = "Nice try, I am staying right on top of no.";
+  }
+}
+
+sadCat.addEventListener("pointerup", finishCatDrag);
+sadCat.addEventListener("pointercancel", finishCatDrag);
 
 noBtn.addEventListener("click", () => {
   if (noCount >= MAX_NO_CLICKS) return;
@@ -393,6 +455,11 @@ noBtn.addEventListener("click", () => {
   // Move the No button smoothly inside the viewport
   returnCatHome();
   moveNoButton();
+
+  // Starting at the 5th No, the cat leaps onto No and blocks it until dragged away
+  if (noCount >= 5) {
+    setTimeout(blockNoButton, 480);
+  }
 });
 
 yesBtn.addEventListener("click", () => {

@@ -292,11 +292,38 @@ body {
   flex-shrink: 0;
   transition: transform 420ms var(--ease);
   will-change: transform;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .sad-cat--pouncing {
-  cursor: pointer;
-  filter: drop-shadow(0 10px 18px rgba(24, 34, 46, 0.2));
+  cursor: grab;
+  touch-action: none;
+  filter: drop-shadow(0 10px 18px rgba(24, 34, 46, 0.22));
+}
+
+.sad-cat--dragging {
+  cursor: grabbing;
+  transition: none;
+  filter: drop-shadow(0 14px 24px rgba(24, 34, 46, 0.28));
+}
+
+.sad-cat--resisting .cat-tear-left,
+.sad-cat--resisting .cat-tear-right {
+  animation-duration: 0.7s;
+}
+
+.sad-cat--resisting .cat-head {
+  animation: catStruggle 180ms ease-in-out infinite alternate;
+}
+
+@keyframes catStruggle {
+  from {
+    transform: translateX(-2px) rotate(-3deg);
+  }
+  to {
+    transform: translateX(2px) rotate(3deg);
+  }
 }
 
 .cat-gaze {
