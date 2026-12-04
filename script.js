@@ -77,9 +77,6 @@ const yesBtn = document.getElementById("yes-btn");
 const noBtn = document.getElementById("no-btn");
 const redInkPrompt = document.getElementById("red-ink-prompt");
 const catStage = document.getElementById("cat-stage");
-const sadCat = document.getElementById("sad-cat");
-const catTears = document.getElementById("cat-tears");
-const mockCat = document.getElementById("mock-cat");
 const mockPrompt = document.getElementById("mock-prompt");
 
 const monthLabel = document.getElementById("month-label");
@@ -207,193 +204,45 @@ window.addEventListener("resize", () => {
 });
 
 const MOCK_PROMPTS = [
-  "Haha, she said no.",
-  "Rejected on the first try, buddy.",
-  "Look at him getting sadder.",
-  "Still no? That is embarrassing.",
-  "Aww, are you gonna cry?",
+  "HAHA! Rejected again!",
+  "Skill issue.",
+  "Aww, poor thing!",
+  "Not again!",
+  "LOL!",
+  "Look at her getting sadder.",
+  "Still no? That is rough.",
   "She clearly prefers clicking no.",
-  "Even I could tell that was a no.",
   "Keep begging, maybe it works.",
-  "He is literally trembling now.",
+  "She is literally trembling now.",
   "Haha, look at those little tears.",
   "You are losing to a tiny button.",
-  "Fifty nos incoming at this rate.",
-  "She is not even looking at yes.",
-  "Bro, just give up already.",
+  "Bestie, just give up already.",
   "That white fur is soaked in tears.",
-  "Haha, try blocking the button then.",
 ];
-
-function updateMockCat(text) {
-  if (mockPrompt) {
-    mockPrompt.textContent = text;
-  }
-  if (mockCat) {
-    mockCat.classList.remove("mock-cat--laugh");
-    void mockCat.offsetWidth;
-    mockCat.classList.add("mock-cat--laugh");
-  }
-}
-
-function updateCatReaction(count) {
-  const ratio = Math.min(1, count / MAX_NO_CLICKS);
-
-  // Tears appear and grow fuller with each tap
-  if (catTears) {
-    catTears.style.opacity = count >= 2 ? String(Math.min(1, 0.3 + ratio * 0.85)) : "0";
-    catTears.style.transform = `scale(${(0.85 + ratio * 0.3).toFixed(2)})`;
-  }
-
-  // White cat gets visibly more slumped as rejections pile up
-  if (count >= 15) {
-    sadCat.classList.add("sad-cat--sad-slump");
-  }
-
-  // Mocking black cat laughs and teases on every tap
-  const mockText =
-    count >= MAX_NO_CLICKS
-      ? "Okay... even I feel a tiny bit bad now."
-      : MOCK_PROMPTS[(count - 1) % MOCK_PROMPTS.length];
-  updateMockCat(mockText);
-}
-
-// Blocking No after 5 taps & drag-away resistance
-const DRAG_CRY_PROMPTS = [
-  "Noo, don't push me away...",
-  "Please don't drag me, just tap yes...",
-  "I am not moving, please...",
-  "Stop pushing me aside, I'm begging...",
-  "Nooo, leave the no button alone...",
-];
-
-let isCatBlocking = false;
-let isDraggingCat = false;
-let catOffset = { x: 0, y: 0 };
-let dragStartPointer = { x: 0, y: 0 };
-let dragStartOffset = { x: 0, y: 0 };
-let blockOffset = { x: 0, y: 0 };
-
-function returnCatHome() {
-  isCatBlocking = false;
-  isDraggingCat = false;
-  catOffset = { x: 0, y: 0 };
-  sadCat.classList.remove("sad-cat--pouncing", "sad-cat--dragging", "sad-cat--resisting");
-  sadCat.style.transform = "translate3d(0px, 0px, 0)";
-}
-
-function blockNoButton() {
-  if (
-    catStage.hidden ||
-    askView.hidden ||
-    noBtn.hidden ||
-    noCount < 5 ||
-    noCount >= MAX_NO_CLICKS
-  ) {
-    return;
-  }
-
-  // Measure home position cleanly before leaping onto No
-  sadCat.style.transform = "translate3d(0px, 0px, 0)";
-  const catRect = sadCat.getBoundingClientRect();
-  const noRect = noBtn.getBoundingClientRect();
-
-  const dx = Math.round(noRect.left + noRect.width / 2 - (catRect.left + catRect.width / 2));
-  const dy = Math.round(noRect.top + noRect.height / 2 - (catRect.top + catRect.height * 0.65));
-
-  isCatBlocking = true;
-  blockOffset = { x: dx, y: dy };
-  catOffset = { x: dx, y: dy };
-  sadCat.classList.add("sad-cat--pouncing");
-
-  requestAnimationFrame(() => {
-    sadCat.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(0.95)`;
-  });
-}
-
-// Dragging the blocking cat away (with resistance & crying)
-sadCat.addEventListener("pointerdown", (event) => {
-  if (!isCatBlocking || askView.hidden) return;
-  event.preventDefault();
-  isDraggingCat = true;
-  dragStartPointer = { x: event.clientX, y: event.clientY };
-  dragStartOffset = { ...catOffset };
-
-  sadCat.setPointerCapture(event.pointerId);
-  sadCat.classList.add("sad-cat--dragging", "sad-cat--resisting");
-
-  // Cry while resisting, and black cat laughs
-  const cryText = DRAG_CRY_PROMPTS[Math.floor(Math.random() * DRAG_CRY_PROMPTS.length)];
-  redInkPrompt.textContent = cryText;
-  updateMockCat("Haha, look at her dragging you away.");
-});
-
-sadCat.addEventListener("pointermove", (event) => {
-  if (!isDraggingCat) return;
-
-  // Resistance factor (0.58) so the cat feels heavy and resists being pushed aside
-  const resistance = 0.58;
-  const rawDx = (event.clientX - dragStartPointer.x) * resistance;
-  const rawDy = (event.clientY - dragStartPointer.y) * resistance;
-
-  // Tilt slightly against the push direction as he digs his paws in
-  const leanDeg = Math.max(-12, Math.min(12, -rawDx * 0.12));
-
-  catOffset = {
-    x: Math.round(dragStartOffset.x + rawDx),
-    y: Math.round(dragStartOffset.y + rawDy),
-  };
-
-  sadCat.style.transform = `translate3d(${catOffset.x}px, ${catOffset.y}px, 0) rotate(${leanDeg.toFixed(1)}deg) scale(0.95)`;
-});
-
-function finishCatDrag(event) {
-  if (!isDraggingCat) return;
-  isDraggingCat = false;
-  sadCat.classList.remove("sad-cat--dragging", "sad-cat--resisting");
-  if (sadCat.hasPointerCapture && sadCat.hasPointerCapture(event.pointerId)) {
-    sadCat.releasePointerCapture(event.pointerId);
-  }
-
-  const catRect = sadCat.getBoundingClientRect();
-  const noRect = noBtn.getBoundingClientRect();
-  const distFromNo = Math.hypot(
-    catRect.left + catRect.width / 2 - (noRect.left + noRect.width / 2),
-    catRect.top + catRect.height * 0.65 - (noRect.top + noRect.height / 2)
-  );
-
-  if (distFromNo >= 88) {
-    // Successfully dragged away: cat returns sadly to his spot, leaving No open
-    redInkPrompt.textContent = "Okay... you pushed me aside.";
-    updateMockCat("Pushed right off the button, haha.");
-    returnCatHome();
-  } else {
-    // Not dragged far enough: cat stubbornly snaps back onto the No button
-    catOffset = { ...blockOffset };
-    sadCat.style.transform = `translate3d(${blockOffset.x}px, ${blockOffset.y}px, 0) scale(0.95)`;
-    redInkPrompt.textContent = "Nice try, I am staying right on top of no.";
-  }
-}
-
-sadCat.addEventListener("pointerup", finishCatDrag);
-sadCat.addEventListener("pointercancel", finishCatDrag);
 
 noBtn.addEventListener("click", () => {
   if (noCount >= MAX_NO_CLICKS) return;
   noCount += 1;
 
-  // Reveal and animate the sad cat + speech bubble on every No tap
+  // Reveal the 3D cats stage
   catStage.hidden = false;
-  sadCat.classList.remove("sad-cat--shake");
-  void sadCat.offsetWidth;
-  sadCat.classList.add("sad-cat--shake");
-  updateCatReaction(noCount);
 
-  // Unique escalating red ink message inside the cat's speech bubble
-  redInkPrompt.textContent = getNoPrompt(noCount);
-  redInkPrompt.classList.remove("red-ink--animate");
-  void redInkPrompt.offsetWidth;
-  redInkPrompt.classList.add("red-ink--animate");
+  const whiteText = getNoPrompt(noCount);
+  const isFinal = noCount >= MAX_NO_CLICKS;
+  const mockText = isFinal
+    ? "Okay... even I feel a tiny bit bad now."
+    : MOCK_PROMPTS[(noCount - 1) % MOCK_PROMPTS.length];
+
+  if (window.pondCats3D) {
+    window.pondCats3D.onReject(noCount, whiteText, mockText, isFinal);
+  } else {
+    redInkPrompt.textContent = whiteText;
+    if (mockPrompt) mockPrompt.textContent = mockText;
+  }
+
+  // Animate Yes & No buttons
+  yesBtn.classList.add("btn--yes-alive");
+  noBtn.classList.add("btn--no-nervous");
 
   // Keep increasing the Yes button size smoothly on every No click
   const fontSize = 15 + noCount * 4;
@@ -403,32 +252,19 @@ noBtn.addEventListener("click", () => {
   yesBtn.style.fontSize = `${fontSize}px`;
   yesBtn.style.padding = `${padY}px ${padX}px`;
 
-  // Only reveal the heart near the end (hidden initially)
-  if (noCount >= 44 && noCount < MAX_NO_CLICKS) {
-    sadCat.classList.add("sad-cat--show-heart");
-  }
-
-  if (noCount >= MAX_NO_CLICKS) {
-    // 50th No: break the cat's heart and end the No sequence
-    returnCatHome();
-    sadCat.classList.remove("sad-cat--show-heart");
-    sadCat.classList.add("sad-cat--broken");
+  if (isFinal) {
     noBtn.hidden = true;
     return;
   }
 
   // Move the No button smoothly inside the viewport
-  returnCatHome();
   moveNoButton();
-
-  // Starting at the 5th No, the cat leaps onto No and blocks it until dragged away
-  if (noCount >= 5) {
-    setTimeout(blockNoButton, 480);
-  }
 });
 
 yesBtn.addEventListener("click", () => {
-  returnCatHome();
+  if (window.pondCats3D) {
+    window.pondCats3D.onAccept();
+  }
   noBtn.hidden = true;
   askView.hidden = true;
   askView.classList.remove("view--active");

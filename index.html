@@ -11,6 +11,13 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.165.0/build/three.module.js"
+      }
+    }
+  </script>
 </head>
 <body>
   <canvas id="water-canvas" class="water-canvas" aria-hidden="true"></canvas>
@@ -65,86 +72,18 @@
         <h1 class="headline">Will you go to the pond with me?</h1>
         <p class="subcopy">Just a quiet walk by the water, nothing complicated.</p>
 
-        <!-- White sad cat + mocking black cat stage (appears when No is tapped) -->
+        <!-- 3D Three.js White & Black Cats stage (appears when No is tapped) -->
         <div id="cat-stage" class="cat-stage" hidden>
-          <!-- Sad pure-white cat (from Cat fishing on moon, without moon/fishing) -->
-          <div class="cat-actor cat-actor--sad">
-            <div class="speech-bubble speech-bubble--sad">
+          <div class="cat-bubbles-row">
+            <div id="sad-bubble" class="speech-bubble speech-bubble--sad">
               <p id="red-ink-prompt" class="red-ink" aria-live="assertive"></p>
             </div>
-
-            <div id="sad-cat" class="sad-cat" aria-hidden="true">
-              <img
-                src="white-cat.svg"
-                alt=""
-                draggable="false"
-                class="cat-sprite cat-sprite--white"
-              />
-              <!-- Animated tears overlay -->
-              <svg id="cat-tears" class="cat-tears-overlay" viewBox="0 0 120 120" fill="none">
-                <defs>
-                  <linearGradient id="tearGrad" x1="50%" y1="0%" x2="50%" y2="100%">
-                    <stop offset="0%" stop-color="#9ccdf2" stop-opacity="0.95" />
-                    <stop offset="100%" stop-color="#4e89bd" stop-opacity="0.95" />
-                  </linearGradient>
-                </defs>
-                <path
-                  class="cat-tear cat-tear-left"
-                  d="M42 46C42 46 39 51 39 53.5C39 55.2 40.3 56.5 42 56.5C43.7 56.5 45 55.2 45 53.5C45 51 42 46 42 46Z"
-                  fill="url(#tearGrad)"
-                />
-                <path
-                  class="cat-tear cat-tear-right"
-                  d="M72 48C72 48 69 53 69 55.5C69 57.2 70.3 58.5 72 58.5C73.7 58.5 75 57.2 75 55.5C75 53 72 48 72 48Z"
-                  fill="url(#tearGrad)"
-                />
-              </svg>
-              <!-- Heart overlay (hidden initially; appears near end and breaks at 50) -->
-              <svg class="cat-heart-overlay" viewBox="0 0 120 120" fill="none">
-                <defs>
-                  <radialGradient id="heart3d" cx="35%" cy="30%" r="70%">
-                    <stop offset="0%" stop-color="#f07575" />
-                    <stop offset="50%" stop-color="#cf4444" />
-                    <stop offset="100%" stop-color="#9c2727" />
-                  </radialGradient>
-                </defs>
-                <g class="cat-heart-whole">
-                  <path
-                    d="M60 94C60 94 46 84.5 46 75.5C46 71 49.5 67.8 53.8 67.8C56.6 67.8 58.8 69.3 60 71.6C61.2 69.3 63.4 67.8 66.2 67.8C70.5 67.8 74 71 74 75.5C74 84.5 60 94 60 94Z"
-                    fill="url(#heart3d)"
-                  />
-                  <ellipse cx="53" cy="73.5" rx="2.5" ry="1.4" transform="rotate(-25 53 73.5)" fill="#ffffff" opacity="0.45" />
-                </g>
-                <g class="cat-heart-broken">
-                  <path
-                    class="heart-half-left"
-                    d="M59 94C59 94 45 84.5 45 75.5C45 71 48.5 67.8 52.8 67.8C55.6 67.8 57.8 69.3 59 71.6L56.4 78L60 83.5L57.4 89L59 94Z"
-                    fill="url(#heart3d)"
-                  />
-                  <path
-                    class="heart-half-right"
-                    d="M61 94L59.4 89L62 83.5L58.4 78L61 71.6C62.2 69.3 64.4 67.8 67.2 67.8C71.5 67.8 75 71 75 75.5C75 84.5 61 94 61 94Z"
-                    fill="url(#heart3d)"
-                  />
-                </g>
-              </svg>
-            </div>
-          </div>
-
-          <!-- Mocking black cat (from Black Cat Animated icon.svg) -->
-          <div id="mock-cat-actor" class="cat-actor cat-actor--mock" aria-hidden="true">
-            <div class="speech-bubble speech-bubble--mock">
+            <div id="mock-bubble" class="speech-bubble speech-bubble--mock">
               <p id="mock-prompt" class="mock-ink"></p>
             </div>
-            <div id="mock-cat" class="mock-cat">
-              <img
-                src="Black Cat Animated icon.svg"
-                alt=""
-                draggable="false"
-                class="cat-sprite cat-sprite--black"
-              />
-            </div>
           </div>
+
+          <div id="cats-3d-host" class="cats-3d-host" aria-hidden="true"></div>
         </div>
 
         <div class="actions">
@@ -276,6 +215,7 @@
     </section>
   </main>
 
+  <script type="module" src="cats-3d.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
