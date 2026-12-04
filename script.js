@@ -60,8 +60,6 @@ function getNoPrompt(count) {
 
 // DOM elements
 const askView = document.getElementById("ask-view");
-const bookView = document.getElementById("book-view");
-const doneView = document.getElementById("done-view");
 
 const yesBtn = document.getElementById("yes-btn");
 const noBtn = document.getElementById("no-btn");
@@ -71,33 +69,12 @@ const glassShatter = document.getElementById("glass-shatter");
 const yesModal = document.getElementById("yes-modal");
 const yesModalClose = document.getElementById("yes-modal-close");
 
-const monthLabel = document.getElementById("month-label");
-const calendarDays = document.getElementById("calendar-days");
-const prevMonthBtn = document.getElementById("prev-month");
-const nextMonthBtn = document.getElementById("next-month");
-const selectedDateText = document.getElementById("selected-date-text");
-
-const timePills = document.querySelectorAll(".pill[data-time]");
-const bookingForm = document.getElementById("booking-form");
-const formError = document.getElementById("form-error");
-const submitBtn = document.getElementById("submit-btn");
-
-const doneSummary = document.getElementById("done-summary");
-const doneMeta = document.getElementById("done-meta");
-const resetBtn = document.getElementById("reset-btn");
 const waterCanvas = document.getElementById("water-canvas");
 const stoneBtn = document.getElementById("stone-btn");
 
 // State
 let noCount = 0;
 let noPos = null;
-let selectedDate = null;
-let selectedTime = "Morning";
-
-const today = new Date();
-today.setHours(0, 0, 0, 0);
-let viewYear = today.getFullYear();
-let viewMonth = today.getMonth();
 
 // ----------------------------------------------------------------------------
 // Step 1: Ask view interactions
@@ -313,183 +290,18 @@ yesBtn.addEventListener("click", () => {
   if (kaomojiMood) kaomojiMood.textContent = "(●'◡'●) :)";
   if (glassShatter) glassShatter.hidden = true;
   noBtn.hidden = true;
+  redInkPrompt.textContent = "";
 
   if (yesModal) {
     yesModal.hidden = false;
-  } else {
-    askView.hidden = true;
-    askView.classList.remove("view--active");
-    bookView.hidden = false;
-    bookView.classList.add("view--active");
-    renderCalendar();
   }
 });
 
 if (yesModalClose) {
   yesModalClose.addEventListener("click", () => {
     yesModal.hidden = true;
-    askView.hidden = true;
-    askView.classList.remove("view--active");
-    bookView.hidden = false;
-    bookView.classList.add("view--active");
-    renderCalendar();
   });
 }
-
-// ----------------------------------------------------------------------------
-// Step 2: Calendar & date booking
-// ----------------------------------------------------------------------------
-const MONTH_NAMES = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
-
-function formatDateReadable(date) {
-  return date.toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
-function formatDateISO(date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
-function renderCalendar() {
-  monthLabel.textContent = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
-  calendarDays.innerHTML = "";
-
-  const firstDayOfMonth = new Date(viewYear, viewMonth, 1).getDay();
-  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-
-  for (let i = 0; i < firstDayOfMonth; i += 1) {
-    const empty = document.createElement("span");
-    empty.className = "day-empty";
-    calendarDays.appendChild(empty);
-  }
-
-  for (let day = 1; day <= daysInMonth; day += 1) {
-    const cellDate = new Date(viewYear, viewMonth, day);
-    cellDate.setHours(0, 0, 0, 0);
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "day-btn";
-    btn.textContent = String(day);
-    btn.setAttribute("aria-label", formatDateReadable(cellDate));
-
-    if (cellDate < today) {
-      btn.disabled = true;
-    }
-
-    if (cellDate.getTime() === today.getTime()) {
-      btn.classList.add("day-btn--today");
-    }
-
-    if (selectedDate && cellDate.getTime() === selectedDate.getTime()) {
-      btn.classList.add("day-btn--selected");
-    }
-
-    btn.addEventListener("click", () => {
-      selectedDate = cellDate;
-      selectedDateText.textContent = formatDateReadable(selectedDate);
-      formError.hidden = true;
-      renderCalendar();
-    });
-
-    calendarDays.appendChild(btn);
-  }
-}
-
-prevMonthBtn.addEventListener("click", () => {
-  viewMonth -= 1;
-  if (viewMonth < 0) {
-    viewMonth = 11;
-    viewYear -= 1;
-  }
-  renderCalendar();
-});
-
-nextMonthBtn.addEventListener("click", () => {
-  viewMonth += 1;
-  if (viewMonth > 11) {
-    viewMonth = 0;
-    viewYear += 1;
-  }
-  renderCalendar();
-});
-
-timePills.forEach((pill) => {
-  pill.addEventListener("click", () => {
-    timePills.forEach((p) => p.classList.remove("pill--active"));
-    pill.classList.add("pill--active");
-    selectedTime = pill.dataset.time;
-  });
-});
-
-// ----------------------------------------------------------------------------
-// Step 3: Local confirmation (no email needed; she will call!)
-// ----------------------------------------------------------------------------
-function showConfirmation(payload) {
-  bookView.hidden = true;
-  bookView.classList.remove("view--active");
-  doneView.hidden = false;
-  doneView.classList.add("view--active");
-
-  doneSummary.textContent = "Now call me to tell me when to go.";
-
-  const rows = [
-    ["Day", payload.dateReadable],
-    ["Time", payload.time],
-  ];
-
-  doneMeta.innerHTML = "";
-  rows.forEach(([label, value]) => {
-    const row = document.createElement("div");
-    row.className = "done-meta-row";
-
-    const labelEl = document.createElement("span");
-    labelEl.className = "done-meta-label";
-    labelEl.textContent = label;
-
-    const valueEl = document.createElement("span");
-    valueEl.className = "done-meta-value";
-    valueEl.textContent = value;
-
-    row.appendChild(labelEl);
-    row.appendChild(valueEl);
-    doneMeta.appendChild(row);
-  });
-}
-
-bookingForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-
-  if (!selectedDate) {
-    formError.textContent = "Please select a day on the calendar first.";
-    formError.hidden = false;
-    return;
-  }
-
-  formError.hidden = true;
-
-  showConfirmation({
-    dateReadable: formatDateReadable(selectedDate),
-    time: selectedTime,
-  });
-});
-
-resetBtn.addEventListener("click", () => {
-  doneView.hidden = true;
-  doneView.classList.remove("view--active");
-  bookView.hidden = false;
-  bookView.classList.add("view--active");
-});
 
 // ----------------------------------------------------------------------------
 // Interactive Pond Water Background & Stone Skipping
